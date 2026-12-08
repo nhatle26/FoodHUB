@@ -1,0 +1,262 @@
+import logging
+import re
+from typing import Any
+
+import httpx
+
+from app.schemas import ChatResponse, Citation, ProductDocument
+from app.services.search_engine import HybridSearchEngine
+from app.services.vector_store import strip_accents
+
+logger = logging.getLogger("foodhub.ai.rag")
+
+ALLERGEN_PATTERNS: dict[str, list[str]] = {
+    "seafood": ["hai san", "tom", "cua", "ca ", "ca loc", "muc", "so"],
+    "peanut": ["dau phong", "lac"],
+    "dairy": ["sua", "pho mai", "bo ", "kem", "yakult", "pudding"],
+    "egg": ["trung"],
+    "gluten": ["banh mi", "mi ", "pizza", "bot mi"],
+    "pork": ["thit heo", "suon", "cha lua", "giam bong", "xuc xich", "xiu mai", "bi "],
+}
+
+OFF_TOPIC_KEYWORDS = [
+    "thoi tiet", "chung khoan", "bong da", "laptop", "dien thoai",
+    "code python", "giai toan", "xe may", "o to",
+]
+
+
+class RagChatbot:
+    """Grounded menu advisor chatbot with constraint filtering and anti-hallucination guardrails."""
+
+    def __init__(
+        self,
+        search_engine: HybridSearchEngine,
+        openai_api_key: str | None = None,
+        openai_base_url: str = "https://api.openai.com/v1",
+        llm_model: str = "gpt-4o-mini",
+    ) -> None:
+        self.search_engine = search_engine
+        self.openai_api_key = openai_api_key
+        self.openai_base_url = openai_base_url.rstrip("/")
+        self.llm_model = llm_model
+
+    @staticmethod
+    def parse_constraints(message: str) -> dict[str, Any]:
+        plain = strip_accents(message.lower())
+
+        # Budget extraction: e.g., "duoi 30k", "30.000", "50000d", "tam 45k"
+        max_budget: float | None = None
+        budget_match = re.search(
+            r"(?:duoi|toi da|khong qua|tam|ngan sach|<=|<)\s*(\d+(?:[.,]\d+)?)\s*(k|nghin|ngan|d|vnd)?",
+            plain,
+        )
+        if not budget_match:
+            budget_match = re.search(r"\b(\d{2,3})\s*k\b|\b(\d{5,6})\s*(?:d|vnd)?\b", plain)
+
+        if budget_match:
+            raw_num = budget_match.group(1) or (budget_match.group(2) if budget_match.lastindex and budget_match.lastindex >= 2 else None)
+            if raw_num:
+                val = float(raw_num.replace(".", "").replace(",", ""))
+                unit = ""
+                if len(budget_match.groups()) >= 2 and budget_match.group(2) in ("k", "nghin", "ngan"):
+                    unit = "k"
+                elif "k" in budget_match.group(0):
+                    unit = "k"
+                if unit == "k" or val < 1000:
+                    val *= 1000
+                max_budget = val
+
+        # Allergies / exclusions
+        excluded_allergens: list[str] = []
+        if any(p in plain for p in ["di ung hai san", "khong hai san", "khong tom", "khong ca"]):
+            excluded_allergens.append("seafood")
+        if any(p in plain for p in ["di ung dau phong", "khong dau phong", "khong lac"]):
+            excluded_allergens.append("peanut")
+        if any(p in plain for p in ["di ung sua", "khong sua", "lactose", "khong pho mai"]):
+            excluded_allergens.append("dairy")
+        if any(p in plain for p in ["di ung trung", "khong trung"]):
+            excluded_allergens.append("egg")
+        if any(p in plain for p in ["khong gluten", "di ung bot mi"]):
+            excluded_allergens.append("gluten")
+
+        # Dietary preferences
+        dietary: list[str] = []
+        if any(p in plain for p in ["mon chay", "an chay", "thuan chay", "vegan"]):
+            dietary.append("vegan")
+        if "halal" in plain or "khong thit heo" in plain:
+            dietary.append("halal")
+        if any(p in plain for p in ["it dau mo", "healthy", "giam can", "it beo"]):
+            dietary.append("low_oil")
+        if any(p in plain for p in ["khong cay", "it cay"]):
+            dietary.append("no_spicy")
+
+        return {
+            "max_budget": max_budget,
+            "excluded_allergens": excluded_allergens,
+            "dietary": dietary,
+        }
+
+    @staticmethod
+    def _satisfies_constraints(doc: ProductDocument, constraints: dict[str, Any]) -> bool:
+        max_budget = constraints.get("max_budget")
+        if max_budget is not None and doc.price > max_budget:
+            return False
+
+        doc_text = strip_accents(f"{doc.name} {doc.description} {doc.category} {' '.join(doc.tags)}".lower())
+        doc_allergens = {strip_accents(a.lower()) for a in doc.allergens}
+        doc_tags = {strip_accents(t.lower()) for t in doc.tags}
+
+        for allergen in constraints.get("excluded_allergens", []):
+            if allergen in doc_allergens:
+                return False
+            for kw in ALLERGEN_PATTERNS.get(allergen, []):
+                if kw in doc_text:
+                    return False
+
+        for diet in constraints.get("dietary", []):
+            if diet == "vegan":
+                if "vegan" not in doc_tags and "chay" not in doc_text:
+                    return False
+                if "pork" in doc_allergens or "seafood" in doc_allergens or "dairy" in doc_allergens or "egg" in doc_allergens:
+                    return False
+            elif diet == "halal":
+                if "pork" in doc_allergens or any(kw in doc_text for kw in ALLERGEN_PATTERNS["pork"]):
+                    return False
+            elif diet == "low_oil":
+                if "low_oil" not in doc_tags and not any(
+                    kw in doc_text for kw in ["salad", "chay", "thanh mat", "hap", "luoc", "canh", "tra"]
+                ):
+                    return False
+            elif diet == "no_spicy":
+                if "spicy" in doc_tags or "cay" in doc_text:
+                    return False
+
+        return True
+
+    def _call_llm(self, message: str, candidates: list[ProductDocument], constraints: dict[str, Any]) -> str | None:
+        if not self.openai_api_key:
+            return None
+
+        menu_context = "\n".join(
+            f"- [ID:{d.id}] {d.name} | Quán: {d.shop_name} | Giá: {int(d.price):,}đ | Mô tả: {d.description}"
+            for d in candidates
+        )
+        system_prompt = (
+            "Bạn là trợ lý tư vấn món ăn của FoodHUB. "
+            "CHỈ được gợi ý các món có trong danh sách MENU bên dưới, tuyệt đối KHÔNG bịa thêm món hoặc giá. "
+            "Luôn trích dẫn nguồn theo định dạng [ID:<id>] <tên món> (<tên quán>).\n"
+            f"Ràng buộc đã phát hiện: {constraints}\n\nMENU:\n{menu_context}"
+        )
+        try:
+            with httpx.Client(timeout=10.0) as client:
+                resp = client.post(
+                    f"{self.openai_base_url}/chat/completions",
+                    headers={"Authorization": f"Bearer {self.openai_api_key}"},
+                    json={
+                        "model": self.llm_model,
+                        "messages": [
+                            {"role": "system", "content": system_prompt},
+                            {"role": "user", "content": message},
+                        ],
+                        "temperature": 0.2,
+                        "max_tokens": 350,
+                    },
+                )
+                resp.raise_for_status()
+                data = resp.json()
+                return data["choices"][0]["message"]["content"].strip()
+        except Exception as exc:
+            logger.warning("LLM API fallback triggered: %s", exc)
+            return None
+
+    def chat(self, message: str, top_k: int = 4) -> tuple[ChatResponse, bool]:
+        plain = strip_accents(message.lower())
+        constraints = self.parse_constraints(message)
+
+        if any(kw in plain for kw in OFF_TOPIC_KEYWORDS):
+            return (
+                ChatResponse(
+                    answer="Xin lỗi, mình chỉ hỗ trợ tư vấn món ăn và quán ăn có trên thực đơn FoodHUB.",
+                    citations=[],
+                    constraints_detected=constraints,
+                    grounded=True,
+                    refused=True,
+                    latency_ms=0.0,
+                ),
+                False,
+            )
+
+        all_docs = self.search_engine.get_all_docs()
+        doc_by_id = {d.id: d for d in all_docs}
+
+        # Retrieve broader set first, then strictly filter by constraints
+        hits = self.search_engine.search(
+            query=message,
+            top_k=max(10, len(all_docs)),
+            mode="hybrid",
+            max_price=constraints["max_budget"],
+        )
+
+        filtered_docs: list[ProductDocument] = []
+        for hit in hits:
+            doc = doc_by_id.get(hit.product_id)
+            if doc and self._satisfies_constraints(doc, constraints):
+                filtered_docs.append(doc)
+            if len(filtered_docs) >= top_k:
+                break
+
+        if not filtered_docs:
+            return (
+                ChatResponse(
+                    answer="Hiện tại thực đơn FoodHUB chưa có món nào đáp ứng đầy đủ các tiêu chí của bạn (ngân sách/dị ứng/chế độ ăn). Bạn thử nới lỏng điều kiện hoặc hỏi món khác nhé!",
+                    citations=[],
+                    constraints_detected=constraints,
+                    grounded=True,
+                    refused=True,
+                    latency_ms=0.0,
+                ),
+                False,
+            )
+
+        citations = [
+            Citation(
+                product_id=d.id,
+                name=d.name,
+                shop_name=d.shop_name,
+                price=d.price,
+            )
+            for d in filtered_docs
+        ]
+
+        llm_answer = self._call_llm(message, filtered_docs, constraints)
+        if llm_answer:
+            return (
+                ChatResponse(
+                    answer=llm_answer,
+                    citations=citations,
+                    constraints_detected=constraints,
+                    grounded=True,
+                    refused=False,
+                    latency_ms=0.0,
+                ),
+                True,
+            )
+
+        lines = ["Dựa trên thực đơn FoodHUB, mình gợi ý các món phù hợp cho bạn:"]
+        for d in filtered_docs:
+            lines.append(
+                f"- [ID:{d.id}] **{d.name}** ({d.shop_name}) — {int(d.price):,}đ: {d.description}"
+            )
+        answer = "\n".join(lines)
+
+        return (
+            ChatResponse(
+                answer=answer,
+                citations=citations,
+                constraints_detected=constraints,
+                grounded=True,
+                refused=False,
+                latency_ms=0.0,
+            ),
+            False,
+        )

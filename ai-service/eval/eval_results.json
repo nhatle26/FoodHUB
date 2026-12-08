@@ -1,0 +1,46 @@
+{
+  "search_eval": {
+    "keyword": {
+      "precision@5": 0.3467,
+      "recall@5": 0.9389,
+      "mrr": 1.0,
+      "ndcg@5": 0.9436
+    },
+    "bm25": {
+      "precision@5": 0.3733,
+      "recall@5": 0.9833,
+      "mrr": 1.0,
+      "ndcg@5": 0.9866
+    },
+    "vector": {
+      "precision@5": 0.3867,
+      "recall@5": 1.0,
+      "mrr": 1.0,
+      "ndcg@5": 0.9978
+    },
+    "hybrid": {
+      "precision@5": 0.3867,
+      "recall@5": 1.0,
+      "mrr": 1.0,
+      "ndcg@5": 0.9967
+    }
+  },
+  "rag_eval_50": {
+    "total_questions": 50,
+    "answer_accuracy": 0.96,
+    "hallucination_rate": 0.0,
+    "citation_validity_rate": 1.0
+  },
+  "recommender_eval": {
+    "popularity": {
+      "eval_users": 10,
+      "hit_rate@5": 0.2,
+      "mrr@5": 0.07
+    },
+    "collaborative": {
+      "eval_users": 10,
+      "hit_rate@5": 0.5,
+      "mrr@5": 0.1983
+    }
+  }
+}
