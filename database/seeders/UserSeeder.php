@@ -2,9 +2,11 @@
 
 namespace Database\Seeders;
 
+use App\Models\Customer;
+use App\Models\CustomerAddress;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
-use App\Models\User;
 
 class UserSeeder extends Seeder
 {
@@ -187,10 +189,39 @@ class UserSeeder extends Seeder
                 'address'   => '88 Điện Biên Phủ, Quận Bình Thạnh, TP.HCM',
                 'is_active' => true,
             ],
+            [
+                'name'      => 'Lý Minh Châu',
+                'email'     => 'chau.ly@gmail.com',
+                'password'  => Hash::make('password'),
+                'role'      => 'customer',
+                'phone'     => '0923333333',
+                'address'   => '33 Nguyễn Bỉnh Khiêm, Quận 1, TP.HCM',
+                'is_active' => true,
+            ],
         ];
 
-        foreach ($users as $user) {
-            User::create($user);
+        foreach ($users as $userData) {
+            $user = User::create([
+                'email'     => $userData['email'],
+                'password'  => $userData['password'],
+                'role'      => $userData['role'],
+                'is_active' => $userData['is_active'],
+            ]);
+
+            if ($userData['role'] === 'customer') {
+                Customer::create([
+                    'user_id'   => $user->id,
+                    'full_name' => $userData['name'],
+                    'phone'     => $userData['phone'],
+                ]);
+
+                CustomerAddress::create([
+                    'user_id'      => $user->id,
+                    'phone_number' => $userData['phone'],
+                    'address_line' => $userData['address'],
+                    'is_default'   => true,
+                ]);
+            }
         }
 
         $this->command->info('✅ UserSeeder: Đã tạo ' . count($users) . ' users');

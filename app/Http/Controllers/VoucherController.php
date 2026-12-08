@@ -41,20 +41,15 @@ class VoucherController extends Controller
     {
         $validated = $request->validate([
             'shop_id' => ['required', 'integer', 'exists:shops,id'],
-            'user_id' => ['nullable', 'integer', 'exists:users,id'],
             'voucher_code' => ['required', 'string', 'max:30'],
-            'shipping_fee' => ['nullable', 'integer', 'min:0'],
             'items' => ['required', 'array', 'min:1'],
             'items.*.product_id' => ['required', 'integer', 'exists:products,id'],
             'items.*.quantity' => ['required', 'integer', 'min:1'],
-            'context' => ['nullable', 'array'],
-            'context.placed_at' => ['nullable', 'date'],
-            'context.is_student_verified' => ['nullable', 'boolean'],
         ]);
 
-        $userId = auth()->id() ?? (int) ($validated['user_id'] ?? 0);
+        $user = auth()->user();
 
-        if ($userId === 0) {
+        if (! $user) {
             throw ValidationException::withMessages([
                 'user_id' => 'Can dang nhap de xem truoc voucher.',
             ]);
@@ -65,13 +60,18 @@ class VoucherController extends Controller
             $validated['items']
         );
 
+        $shippingFee = 15000;
+        $context = [
+            'is_student_verified' => (bool) ($user->is_student_verified ?? false),
+        ];
+
         $quote = $this->voucherService->preview(
             $validated['voucher_code'],
             (int) $validated['shop_id'],
-            $userId,
+            (int) $user->id,
             $orderDraft,
-            (int) ($validated['shipping_fee'] ?? 15000),
-            $validated['context'] ?? []
+            $shippingFee,
+            $context
         );
 
         return response()->json($quote);

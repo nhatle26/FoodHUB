@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Shop;
 
 use App\Http\Controllers\Controller;
 use App\Models\Shop;
+use App\Support\ImageUploadHelper;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
@@ -15,20 +16,6 @@ class SettingController extends Controller
         $shop = Shop::where('user_id', Auth::id())->with('details')->first();
         if (!$shop) abort(403, 'Unauthorized');
         return $shop;
-    }
-
-    /**
-     * Lưu ảnh từ base64 string (Cropper.js)
-     */
-    private function saveBase64Image(string $base64Data, string $folder): string
-    {
-        $imageData = preg_replace('/^data:image\/\w+;base64,/', '', $base64Data);
-        $imageData = base64_decode($imageData);
-
-        $filename = $folder . '/' . Str::uuid() . '.jpg';
-        \Illuminate\Support\Facades\Storage::disk('public')->put($filename, $imageData);
-
-        return $filename;
     }
 
     public function index()
@@ -68,14 +55,14 @@ class SettingController extends Controller
         $details->close_time = $validated['close_time'] ?? null;
 
         if ($request->filled('cover_image_data')) {
-            $details->cover_image = $this->saveBase64Image($request->cover_image_data, 'shops/covers');
+            $details->cover_image = ImageUploadHelper::saveBase64Image($request->cover_image_data, 'shops/covers', 'cover_image_data');
         } elseif ($request->hasFile('banner')) {
             $path = $request->file('banner')->store('shops/banners', 'public');
             $details->cover_image = $path;
         }
 
         if ($request->filled('logo_data')) {
-            $details->logo = $this->saveBase64Image($request->logo_data, 'shops/logos');
+            $details->logo = ImageUploadHelper::saveBase64Image($request->logo_data, 'shops/logos', 'logo_data');
         } elseif ($request->hasFile('logo')) {
             $path = $request->file('logo')->store('shops/logos', 'public');
             $details->logo = $path;

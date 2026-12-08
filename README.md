@@ -26,10 +26,10 @@ FoodHub là một ứng dụng đặt đồ ăn trực tuyến theo mô hình đ
 
 ## 🛠 Tech Stack
 
-*   **Backend:** PHP 8.2, Laravel 10 (Hoặc 11)
-*   **Frontend:** Blade Template, Bootstrap 5 (Custom CSS), JavaScript
-*   **Database:** MySQL
-*   **Tính năng bổ sung:** Laravel DB Transactions, Eloquent ORM (Relationships), File Storage (Upload ảnh)
+*   **Backend:** PHP ^8.3 (Laravel 12)
+*   **Frontend:** Blade Template, Bootstrap 5 (Custom CSS), Vite, JavaScript
+*   **Database:** MySQL (Production/Local) & SQLite (`:memory:` cho Testing/CI)
+*   **Testing & CI:** PHPUnit 12, GitHub Actions CI
 
 ## ⚙️ Hướng dẫn cài đặt (Local)
 
@@ -67,6 +67,16 @@ FoodHub là một ứng dụng đặt đồ ăn trực tuyến theo mô hình đ
    php artisan serve
    ```
    Mở trình duyệt tại: `http://localhost:8000`
+
+7. **Chạy kiểm thử (Tests):**
+   ```bash
+   php artisan test
+   ```
+
+### Tài khoản mẫu (sau khi chạy `--seed`)
+*   **Admin:** `admin@foodhub.vn` / `password`
+*   **Shop:** `hoa.tran@gmail.com` / `password`
+*   **Customer:** `an.nguyen@gmail.com` / `password`
 
 ## 👥 Phân công công việc (Team 3 người)
 

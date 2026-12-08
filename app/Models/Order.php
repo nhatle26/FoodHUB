@@ -12,21 +12,15 @@ class Order extends Model
         'order_code',
         'user_id',
         'shop_id',
-        'order_code',
         'subtotal',
         'shipping_fee',
         'discount',
         'total',
-        'delivery_address',
-        'customer_phone',
-        'note',
         'voucher_code',
         'payment_method',
         'status',
         'confirmed_at',
-        'delivered_at',
         'cancel_reason',
-        'voucher_code',
     ];
 
     protected $casts = [
@@ -35,7 +29,6 @@ class Order extends Model
         'discount' => 'integer',
         'total' => 'integer',
         'confirmed_at' => 'datetime',
-        'delivered_at' => 'datetime',
     ];
 
     public function user(): BelongsTo

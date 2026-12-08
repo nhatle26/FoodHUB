@@ -33,7 +33,7 @@ Route::prefix('auth')->group(function () {
     Route::post('/shop-register', [RegisterController::class, 'store'])->name('shop.store');
 });
 
-Route::prefix('shop')->name('shop.')->middleware('auth')->group(function () {
+Route::prefix('shop')->name('shop.')->middleware(['auth', 'check.role:shop'])->group(function () {
     Route::get('/dashboard', [ShopController::class, 'dashboard'])->name('dashboard');
     Route::resource('products', ProductController::class);
     Route::resource('orders', OrderController::class);
@@ -44,7 +44,7 @@ Route::prefix('shop')->name('shop.')->middleware('auth')->group(function () {
     Route::post('/settings/toggle-status', [SettingController::class, 'toggleStatus'])->name('settings.toggle_status');
 });
 
-Route::prefix('admin')->name('admin.')->middleware(['auth'])->group(function () {
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     // Shop routes — đặt explicit routes TRƯỚC resource để tránh conflict
     Route::get('shops/pending', [ShopManageController::class, 'pendingShops'])->name('shops.pending');
@@ -94,41 +94,11 @@ Route::middleware(['auth'])->group(function () {
     // Wishlist
     Route::get('/wishlist', [WishlistController::class, 'index'])->name('customer.wishlist.index');
     Route::post('/wishlist/toggle/{shop}', [WishlistController::class, 'toggle'])->name('customer.wishlist.toggle');
-});
 
-Route::post('/checkout/prepare', [CartController::class, 'prepareCheckout'])->name('checkout.prepare');
-Route::post('/checkout/process', [CartController::class, 'processCheckout'])->name('checkout.process');
-
-// ========================================================
-// ROUTE TẠM THỜI - XÓA SAU KHI FIX XONG
-// Truy cập: http://127.0.0.1:8000/dev/fix-passwords
-// ========================================================
-Route::get('/dev/fix-passwords', function () {
-    $emails = [
-        'admin@foodhub.vn',
-        'hoa.tran@gmail.com',
-        'tuan.nguyen@gmail.com',
-        'mai.le@gmail.com',
-        'duc.pham@gmail.com',
-        'linh.nguyen@gmail.com',
-        'long.vo@gmail.com',
-    ];
-
-    $results = [];
-    foreach ($emails as $email) {
-        $user = \App\Models\User::where('email', $email)->first();
-        if (!$user) {
-            $results[] = "❌ NOT FOUND: $email";
-            continue;
-        }
-        $user->password = \Illuminate\Support\Facades\Hash::make('password');
-        $user->save();
-        $results[] = "✅ FIXED: $email | role={$user->role}";
-    }
-
-    return response('<pre style="font-family:monospace;padding:20px">'
-        . '<h2>FoodHub - Fix Passwords</h2>'
-        . implode("\n", $results)
-        . "\n\n<b>Mật khẩu tất cả tài khoản trên đã được reset về: <code>password</code></b>"
-        . '</pre>');
+    // Checkout (unified via CheckoutController + VoucherService)
+    Route::get('/checkout', [\App\Http\Controllers\Customer\CheckoutController::class, 'index'])->name('checkout.index');
+    Route::post('/checkout/prepare', [\App\Http\Controllers\Customer\CheckoutController::class, 'prepare'])->name('checkout.prepare');
+    Route::patch('/checkout/update/{productId}', [\App\Http\Controllers\Customer\CheckoutController::class, 'updateQuantity'])->name('checkout.update');
+    Route::delete('/checkout/remove/{productId}', [\App\Http\Controllers\Customer\CheckoutController::class, 'remove'])->name('checkout.remove');
+    Route::post('/checkout/process', [\App\Http\Controllers\Customer\CheckoutController::class, 'processCheckout'])->name('checkout.process');
 });

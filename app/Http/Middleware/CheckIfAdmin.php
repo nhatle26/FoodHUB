@@ -48,7 +48,7 @@ class CheckIfAdmin
         }
 
         if (! $this->checkIfUserIsAdmin(Auth::user())) {
-            return $this->respondToUnauthorizedRequest($request);
+            abort(403, 'Unauthorized');
         }
 
         return $next($request);

@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\Shop;
+use App\Models\ShopDetail;
 use App\Models\User;
 use App\Models\Voucher;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -46,9 +47,13 @@ class VoucherFlowTest extends TestCase
             'category_id' => $this->category->id,
             'name' => 'Voucher Test Shop',
             'slug' => 'voucher-test-shop',
+            'status' => 'active',
+        ]);
+
+        ShopDetail::create([
+            'shop_id' => $this->shop->id,
             'phone' => '0900000000',
             'address' => '1 Test Street',
-            'status' => 'active',
         ]);
     }
 
@@ -71,11 +76,9 @@ class VoucherFlowTest extends TestCase
             ],
         ]);
 
-        $response = $this->postJson('/api/vouchers/preview', [
+        $response = $this->actingAs($this->customer)->postJson('/vouchers/preview', [
             'shop_id' => $this->shop->id,
-            'user_id' => $this->customer->id,
             'voucher_code' => $voucher->code,
-            'shipping_fee' => 15000,
             'items' => [
                 ['product_id' => $product->id, 'quantity' => 2],
             ],
@@ -114,15 +117,12 @@ class VoucherFlowTest extends TestCase
             'shipping_fee' => 15000,
             'discount' => 0,
             'total' => 75000,
-            'delivery_address' => 'Old address',
-            'customer_phone' => '0911111111',
             'payment_method' => 'cod',
             'status' => 'delivered',
         ]);
 
-        $response = $this->postJson('/api/vouchers/preview', [
+        $response = $this->actingAs($this->customer)->postJson('/vouchers/preview', [
             'shop_id' => $this->shop->id,
-            'user_id' => $this->customer->id,
             'voucher_code' => $voucher->code,
             'items' => [
                 ['product_id' => $product->id, 'quantity' => 1],
@@ -150,9 +150,8 @@ class VoucherFlowTest extends TestCase
             ],
         ]);
 
-        $response = $this->postJson('/api/vouchers/preview', [
+        $response = $this->actingAs($this->customer)->postJson('/vouchers/preview', [
             'shop_id' => $this->shop->id,
-            'user_id' => $this->customer->id,
             'voucher_code' => $voucher->code,
             'items' => [
                 ['product_id' => $product->id, 'quantity' => 1],
@@ -178,13 +177,11 @@ class VoucherFlowTest extends TestCase
             'max_discount' => 15000,
         ]);
 
-        $response = $this->postJson('/api/orders', [
-            'user_id' => $this->customer->id,
+        $response = $this->actingAs($this->customer)->postJson('/orders', [
             'shop_id' => $this->shop->id,
             'delivery_address' => '123 Test Street',
             'customer_phone' => '0912345678',
             'payment_method' => 'cod',
-            'shipping_fee' => 15000,
             'voucher_code' => $voucher->code,
             'items' => [
                 ['product_id' => $product->id, 'quantity' => 2],

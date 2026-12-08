@@ -17,9 +17,6 @@ return new class extends Migration
             $table->decimal('shipping_fee', 10, 0)->default(15000);
             $table->decimal('discount', 10, 0)->default(0);
             $table->decimal('total', 12, 0);
-            $table->text('delivery_address');
-            $table->string('customer_phone', 15)->nullable();
-            $table->text('note')->nullable();
             $table->string('voucher_code', 50)->nullable();
             $table->enum('payment_method', ['cod', 'bank'])->default('cod');
             $table->enum('status', [
@@ -32,8 +29,15 @@ return new class extends Migration
             ])->default('pending');
             $table->text('cancel_reason')->nullable();
             $table->timestamp('confirmed_at')->nullable();
-            $table->timestamp('delivered_at')->nullable();
             $table->timestamps();
+        });
+
+        Schema::create('order_deliveries', function (Blueprint $table) {
+            $table->foreignId('order_id')->primary()->constrained('orders')->onDelete('cascade');
+            $table->text('delivery_address');
+            $table->string('customer_phone', 15);
+            $table->text('note')->nullable();
+            $table->timestamp('delivered_at')->nullable();
         });
 
         Schema::create('order_items', function (Blueprint $table) {
@@ -52,6 +56,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::dropIfExists('order_items');
+        Schema::dropIfExists('order_deliveries');
         Schema::dropIfExists('orders');
     }
 };

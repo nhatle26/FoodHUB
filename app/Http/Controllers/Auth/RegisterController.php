@@ -5,6 +5,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Models\Category;
 use App\Models\Shop;
+use App\Support\ImageUploadHelper;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
@@ -105,7 +106,7 @@ class RegisterController extends Controller
         // Lưu ảnh bìa
         $cover_image = null;
         if ($request->filled('cover_image_data')) {
-            $cover_image = $this->saveBase64Image($request->cover_image_data, 'shops/covers');
+            $cover_image = ImageUploadHelper::saveBase64Image($request->cover_image_data, 'shops/covers', 'cover_image_data');
         } elseif ($request->hasFile('cover_image')) {
             $cover_image = $this->saveUploadedImage($request->file('cover_image'), 'shops/covers');
         }
@@ -113,7 +114,7 @@ class RegisterController extends Controller
         // Lưu logo
         $logo = null;
         if ($request->filled('logo_data')) {
-            $logo = $this->saveBase64Image($request->logo_data, 'shops/logos');
+            $logo = ImageUploadHelper::saveBase64Image($request->logo_data, 'shops/logos', 'logo_data');
         } elseif ($request->hasFile('logo')) {
             $logo = $this->saveUploadedImage($request->file('logo'), 'shops/logos');
         }
@@ -137,20 +138,6 @@ class RegisterController extends Controller
         Auth::login($user);
 
         return redirect()->route('shop.dashboard')->with('success', 'Đăng ký shop thành công! Vui lòng hoàn tất thiết lập.');
-    }
-
-    /**
-     * Lưu ảnh từ base64 string (Cropper.js) - không gọi GD library
-     */
-    private function saveBase64Image(string $base64Data, string $folder): string
-    {
-        $imageData = preg_replace('/^data:image\/\w+;base64,/', '', $base64Data);
-        $imageData = base64_decode($imageData);
-
-        $filename = $folder . '/' . Str::uuid() . '.jpg';
-        Storage::disk('public')->put($filename, $imageData);
-
-        return $filename;
     }
 
     /**

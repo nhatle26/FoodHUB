@@ -2,11 +2,12 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use App\Models\Order;
+use App\Models\OrderDelivery;
 use App\Models\OrderItem;
 use App\Models\Product;
 use Carbon\Carbon;
+use Illuminate\Database\Seeder;
 
 class OrderSeeder extends Seeder
 {
@@ -376,21 +377,44 @@ class OrderSeeder extends Seeder
 
         foreach ($orders as $orderData) {
             $items = $orderData['items'];
-            unset($orderData['items']);
+            $deliveryAddress = $orderData['delivery_address'];
+            $customerPhone = $orderData['customer_phone'];
+            $note = $orderData['note'] ?? null;
+            $deliveredAt = $orderData['delivered_at'] ?? null;
+
+            unset(
+                $orderData['items'],
+                $orderData['delivery_address'],
+                $orderData['customer_phone'],
+                $orderData['note'],
+                $orderData['delivered_at']
+            );
 
             $order = Order::create($orderData);
 
-            foreach ($items as $item) {
-                if ($item['quantity'] > 0) {
-                    $productGroup = Product::query()
-                        ->whereKey($item['product_id'])
-                        ->value('product_group');
+            OrderDelivery::create([
+                'order_id'         => $order->id,
+                'delivery_address' => $deliveryAddress,
+                'customer_phone'   => $customerPhone,
+                'note'             => $note,
+                'delivered_at'     => $deliveredAt,
+            ]);
 
-                    OrderItem::create(array_merge($item, [
-                        'order_id' => $order->id,
-                        'product_group' => $productGroup,
-                    ]));
-                }
+            foreach ($items as $item) {
+                $qty = max(1, (int) $item['quantity']);
+                $productGroup = Product::query()
+                    ->whereKey($item['product_id'])
+                    ->value('product_group');
+
+                OrderItem::create([
+                    'order_id'      => $order->id,
+                    'product_id'    => $item['product_id'],
+                    'product_name'  => $item['product_name'],
+                    'product_group' => $productGroup,
+                    'product_price' => $item['product_price'],
+                    'quantity'      => $qty,
+                    'subtotal'      => $item['subtotal'] > 0 ? $item['subtotal'] : ($item['product_price'] * $qty),
+                ]);
             }
         }
 

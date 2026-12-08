@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
+use App\Models\OrderDelivery;
 use App\Models\OrderItem;
 use App\Services\VoucherService;
 use Illuminate\Http\JsonResponse;
@@ -20,36 +21,35 @@ class OrderController extends Controller
     public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'user_id' => ['nullable', 'integer', 'exists:users,id'],
             'shop_id' => ['required', 'integer', 'exists:shops,id'],
             'delivery_address' => ['required', 'string'],
             'customer_phone' => ['required', 'string', 'max:15'],
             'note' => ['nullable', 'string'],
             'payment_method' => ['nullable', 'in:cod,bank'],
-            'shipping_fee' => ['nullable', 'integer', 'min:0'],
             'voucher_code' => ['nullable', 'string', 'max:30'],
             'items' => ['required', 'array', 'min:1'],
             'items.*.product_id' => ['required', 'integer', 'exists:products,id'],
             'items.*.quantity' => ['required', 'integer', 'min:1'],
-            'context' => ['nullable', 'array'],
-            'context.placed_at' => ['nullable', 'date'],
-            'context.is_student_verified' => ['nullable', 'boolean'],
         ]);
 
-        $userId = auth()->id() ?? (int) ($validated['user_id'] ?? 0);
+        $user = auth()->user();
 
-        if ($userId === 0) {
+        if (! $user) {
             throw ValidationException::withMessages([
                 'user_id' => 'Can dang nhap de tao don hang.',
             ]);
         }
 
+        $userId = (int) $user->id;
         $orderDraft = $this->voucherService->buildCartSummary(
             (int) $validated['shop_id'],
             $validated['items']
         );
 
-        $shippingFee = (int) ($validated['shipping_fee'] ?? 15000);
+        $shippingFee = 15000;
+        $context = [
+            'is_student_verified' => (bool) ($user->is_student_verified ?? false),
+        ];
         $quote = null;
 
         if (! empty($validated['voucher_code'])) {
@@ -59,7 +59,7 @@ class OrderController extends Controller
                 $userId,
                 $orderDraft,
                 $shippingFee,
-                $validated['context'] ?? []
+                $context
             );
         }
 
@@ -72,12 +72,16 @@ class OrderController extends Controller
                 'shipping_fee' => $shippingFee,
                 'discount' => (int) ($quote['discount'] ?? 0),
                 'total' => (int) ($quote['total'] ?? ((int) $orderDraft['subtotal'] + $shippingFee)),
-                'delivery_address' => $validated['delivery_address'],
-                'customer_phone' => $validated['customer_phone'],
-                'note' => $validated['note'] ?? null,
                 'voucher_code' => $quote['voucher_data']['code'] ?? null,
                 'payment_method' => $validated['payment_method'] ?? 'cod',
                 'status' => 'pending',
+            ]);
+
+            OrderDelivery::create([
+                'order_id' => $order->id,
+                'delivery_address' => $validated['delivery_address'],
+                'customer_phone' => $validated['customer_phone'],
+                'note' => $validated['note'] ?? null,
             ]);
 
             foreach ($orderDraft['items'] as $item) {

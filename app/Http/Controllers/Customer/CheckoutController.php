@@ -51,7 +51,8 @@ class CheckoutController extends Controller
                         'items' => $orderItems,
                         'subtotal' => $subtotal,
                     ],
-                    $shippingFee
+                    $shippingFee,
+                    ['is_student_verified' => (bool) (Auth::user()?->is_student_verified ?? false)]
                 );
 
                 $voucherCode = $quote['voucher_data']['code'];
@@ -197,7 +198,8 @@ class CheckoutController extends Controller
                     (int) $draft['shop_id'],
                     (int) auth()->id(),
                     $orderDraft,
-                    $shippingFee
+                    $shippingFee,
+                    ['is_student_verified' => (bool) (auth()->user()?->is_student_verified ?? false)]
                 );
             }
 
@@ -267,7 +269,25 @@ class CheckoutController extends Controller
     {
         $draft = session(self::SESSION_KEY);
 
-        return is_array($draft) ? $draft : null;
+        if (is_array($draft) && ! empty($draft['items'])) {
+            return $draft;
+        }
+
+        $cart = session('cart');
+        if (is_array($cart) && ! empty($cart['shop_id']) && ! empty($cart['items'])) {
+            return [
+                'shop_id' => (int) $cart['shop_id'],
+                'items' => collect($cart['items'])
+                    ->map(fn ($qty, $productId) => [
+                        'product_id' => (int) $productId,
+                        'quantity' => (int) $qty,
+                    ])
+                    ->values()
+                    ->all(),
+            ];
+        }
+
+        return null;
     }
 
     protected function storeDraft(int $shopId, array $items): void
@@ -282,7 +302,7 @@ class CheckoutController extends Controller
 
     protected function clearDraft(): void
     {
-        session()->forget(self::SESSION_KEY);
+        session()->forget([self::SESSION_KEY, 'cart']);
     }
 
     protected function countDraftItems(): int

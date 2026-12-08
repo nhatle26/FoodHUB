@@ -13,14 +13,11 @@ use Illuminate\Notifications\Notifiable;
 class User extends Authenticatable
 {
     protected $fillable = [
-        'name',
         'email',
         'password',
         'role',
-        'phone',
-        'avatar',
-        'address',
         'is_active',
+        'is_student_verified',
     ];
 
     protected $hidden = [
@@ -41,6 +38,8 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_active' => 'boolean',
+            'is_student_verified' => 'boolean',
         ];
     }
 

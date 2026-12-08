@@ -2,8 +2,10 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use App\Models\Shop;
+use App\Models\ShopDetail;
+use App\Models\ShopMetric;
+use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
 class ShopSeeder extends Seeder
@@ -228,10 +230,31 @@ class ShopSeeder extends Seeder
             ],
         ];
 
-        foreach ($shops as $shop) {
-            Shop::create(array_merge($shop, [
-                'slug' => Str::slug($shop['name']),
-            ]));
+        foreach ($shops as $shopData) {
+            $shop = Shop::create([
+                'user_id'       => $shopData['user_id'],
+                'category_id'   => $shopData['category_id'],
+                'name'          => $shopData['name'],
+                'slug'          => Str::slug($shopData['name']),
+                'status'        => $shopData['status'],
+                'reject_reason' => $shopData['reject_reason'] ?? null,
+            ]);
+
+            ShopDetail::create([
+                'shop_id'     => $shop->id,
+                'phone'       => $shopData['phone'],
+                'address'     => $shopData['address'],
+                'description' => $shopData['description'] ?? null,
+                'open_time'   => $shopData['open_time'] ?? null,
+                'close_time'  => $shopData['close_time'] ?? null,
+            ]);
+
+            ShopMetric::create([
+                'shop_id'       => $shop->id,
+                'rating_avg'    => $shopData['rating_avg'] ?? 0.0,
+                'total_orders'  => $shopData['total_orders'] ?? 0,
+                'total_reviews' => $shopData['total_reviews'] ?? 0,
+            ]);
         }
 
         $this->command->info('✅ ShopSeeder: Đã tạo ' . count($shops) . ' shops');
