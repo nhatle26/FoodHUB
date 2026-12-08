@@ -33,7 +33,8 @@
                         <tr>
                             <td>
                                 @if($product->image)
-                                    <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->name }}" class="product-thumb">
+                                    @php $pImg = str_starts_with($product->image, 'http') ? $product->image : asset('storage/' . $product->image); @endphp
+                                    <img src="{{ $pImg }}" alt="{{ $product->name }}" class="product-thumb">
                                 @else
                                     <div class="product-thumb-empty">No image</div>
                                 @endif

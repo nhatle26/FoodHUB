@@ -41,12 +41,70 @@ class ProductSeeder extends Seeder
             ['shop_id'=>11,'name'=>'Yakult dứa ổi','description'=>'Yakult xay dứa ổi thanh mát. Topping thạch trái cây đầy màu sắc.','price'=>45000,'product_group'=>'Trà trái cây','is_available'=>true,'total_sold'=>280],
         ];
 
+        $categoryImages = [
+            1  => 'https://images.unsplash.com/photo-1558857563-b371033873b8?auto=format&fit=crop&w=500&q=80',
+            2  => 'https://images.unsplash.com/photo-1599490659213-e2b9527bd087?auto=format&fit=crop&w=500&q=80',
+            3  => 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=500&q=80',
+            4  => 'https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=500&q=80',
+            5  => 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=500&q=80',
+            6  => 'https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=500&q=80',
+            7  => 'https://images.unsplash.com/photo-1582878826629-29b7ad1cdc43?auto=format&fit=crop&w=500&q=80',
+            8  => 'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=500&q=80',
+            9  => 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=500&q=80',
+            10 => 'https://images.unsplash.com/photo-1559737558-2f5a35f4523b?auto=format&fit=crop&w=500&q=80',
+            11 => 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=500&q=80',
+            12 => 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=500&q=80',
+            13 => 'https://images.unsplash.com/photo-1621506289937-a8e4df240d0b?auto=format&fit=crop&w=500&q=80',
+            14 => 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=500&q=80',
+            15 => 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=500&q=80',
+            16 => 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=500&q=80',
+            17 => 'https://images.unsplash.com/photo-1626645738196-c2a7c87a8f58?auto=format&fit=crop&w=500&q=80',
+            18 => 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=500&q=80',
+        ];
+
+        $shopCategories = \App\Models\Shop::pluck('category_id', 'id');
+
         foreach ($products as $index => $product) {
+            $catId = (int) ($shopCategories[$product['shop_id']] ?? 1);
             Product::create(array_merge($product, [
+                'image'      => $categoryImages[$catId] ?? $categoryImages[11],
                 'sort_order' => $index,
             ]));
         }
 
-        $this->command->info('✅ ProductSeeder: Đã tạo ' . count($products) . ' products');
+        // Tạo thêm món kèm ảnh cho các shop còn lại (tổng 100 shop đều có menu)
+        $shopsWithProducts = collect($products)->pluck('shop_id')->unique()->flip();
+        $extraCount = 0;
+
+        foreach (\App\Models\Shop::with('category')->get() as $shop) {
+            if ($shopsWithProducts->has($shop->id)) {
+                continue;
+            }
+            $catName = $shop->category->name ?? 'Đặc sản';
+            $img = $categoryImages[$shop->category_id] ?? $categoryImages[11];
+
+            $menuTemplates = [
+                ["{$catName} Đặc Biệt", 55000, 'Món chính'],
+                ["{$catName} Truyền Thống", 42000, 'Món chính'],
+                ["Combo {$catName} Tiết Kiệm", 75000, 'Combo'],
+            ];
+
+            foreach ($menuTemplates as $idx => [$title, $price, $group]) {
+                Product::create([
+                    'shop_id'       => $shop->id,
+                    'name'          => $title,
+                    'description'   => "Món {$title} tại {$shop->name}, chế biến nóng hổi mỗi ngày.",
+                    'price'         => $price,
+                    'image'         => $img,
+                    'product_group' => $group,
+                    'is_available'  => true,
+                    'sort_order'    => $idx,
+                    'total_sold'    => 20 + (($shop->id * 11 + $idx * 17) % 250),
+                ]);
+                $extraCount++;
+            }
+        }
+
+        $this->command->info('✅ ProductSeeder: Đã tạo ' . (count($products) + $extraCount) . ' products (đầy đủ ảnh)');
     }
 }

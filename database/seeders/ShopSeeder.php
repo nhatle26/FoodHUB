@@ -230,6 +230,77 @@ class ShopSeeder extends Seeder
             ],
         ];
 
+        $categoryCovers = [
+            1  => 'https://images.unsplash.com/photo-1558857563-b371033873b8?auto=format&fit=crop&w=800&q=80',
+            2  => 'https://images.unsplash.com/photo-1599490659213-e2b9527bd087?auto=format&fit=crop&w=800&q=80',
+            3  => 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=800&q=80',
+            4  => 'https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=800&q=80',
+            5  => 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=80',
+            6  => 'https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=800&q=80',
+            7  => 'https://images.unsplash.com/photo-1582878826629-29b7ad1cdc43?auto=format&fit=crop&w=800&q=80',
+            8  => 'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=800&q=80',
+            9  => 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=800&q=80',
+            10 => 'https://images.unsplash.com/photo-1559737558-2f5a35f4523b?auto=format&fit=crop&w=800&q=80',
+            11 => 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=80',
+            12 => 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=800&q=80',
+            13 => 'https://images.unsplash.com/photo-1621506289937-a8e4df240d0b?auto=format&fit=crop&w=800&q=80',
+            14 => 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=800&q=80',
+            15 => 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=800&q=80',
+            16 => 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=800&q=80',
+            17 => 'https://images.unsplash.com/photo-1626645738196-c2a7c87a8f58?auto=format&fit=crop&w=800&q=80',
+            18 => 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80',
+        ];
+
+        $categoryLabels = [
+            1 => 'Trà Sữa', 2 => 'Ăn Vặt', 3 => 'Burger & Fast Food', 4 => 'Cơm Văn Phòng',
+            5 => 'Bánh Mì', 6 => 'Chè & Tráng Miệng', 7 => 'Bún Phở', 8 => 'Pizza',
+            9 => 'Cà Phê', 10 => 'Hải Sản', 11 => 'Cơm Tấm', 12 => 'Món Chay',
+            13 => 'Nước Ép', 14 => 'Mì Cay & Mì Ý', 15 => 'Bánh Ngọt', 16 => 'Đồ Nướng',
+            17 => 'Gà Rán', 18 => 'Salad Healthy',
+        ];
+
+        $streets = [
+            'Nguyễn Huệ, Quận 1', 'Lê Lợi, Quận 1', 'Hai Bà Trưng, Quận 3', 'Võ Văn Tần, Quận 3',
+            'Nguyễn Trãi, Quận 5', 'Cách Mạng Tháng 8, Quận 10', 'Phan Xích Long, Phú Nhuận',
+            'Nguyễn Gia Trí, Bình Thạnh', 'Lê Văn Việt, Thủ Đức', 'Hoàng Diệu 2, Thủ Đức',
+            'Nguyễn Thị Thập, Quận 7', 'Trường Chinh, Tân Bình',
+        ];
+
+        $brands = ['Sài Gòn', 'Phố Cổ', 'Nhà Làm', 'Bếp Mẹ', '3 Miền', 'Hoàng Gia', 'Mộc', 'An Nhiên', 'Xưa & Nay', 'Đậm Vị'];
+
+        for ($i = 16; $i <= 100; $i++) {
+            $catId = (($i - 1) % 18) + 1;
+            $ownerId = (($i - 1) % 6) + 2; // user_id 2..7
+            $status = 'active';
+            $rejectReason = null;
+            if ($i >= 93 && $i <= 97) {
+                $status = 'pending';
+            } elseif ($i >= 98) {
+                $status = 'banned';
+                $rejectReason = 'Tạm ngưng hoạt động do vi phạm chính sách giao nhận.';
+            }
+
+            $brand = $brands[($i - 16) % count($brands)];
+            $street = $streets[($i - 16) % count($streets)];
+            $catLabel = $categoryLabels[$catId];
+
+            $shops[] = [
+                'user_id'       => $ownerId,
+                'category_id'   => $catId,
+                'name'          => "{$catLabel} {$brand} #{$i}",
+                'phone'         => sprintf('090%07d', 1000000 + $i),
+                'address'       => "{$i} {$street}, TP.HCM",
+                'description'   => "Chuyên {$catLabel} chuẩn vị {$brand}, nguyên liệu tươi mới mỗi ngày, giao nhanh trong 25 phút.",
+                'open_time'     => '07:00:00',
+                'close_time'    => '22:30:00',
+                'status'        => $status,
+                'reject_reason' => $rejectReason,
+                'rating_avg'    => $status === 'pending' ? 0.0 : round(4.0 + (($i * 3) % 10) / 10, 1),
+                'total_orders'  => $status === 'pending' ? 0 : (30 + ($i * 7) % 450),
+                'total_reviews' => $status === 'pending' ? 0 : (5 + ($i * 3) % 90),
+            ];
+        }
+
         foreach ($shops as $shopData) {
             $shop = Shop::create([
                 'user_id'       => $shopData['user_id'],
@@ -240,11 +311,16 @@ class ShopSeeder extends Seeder
                 'reject_reason' => $shopData['reject_reason'] ?? null,
             ]);
 
+            $coverUrl = $categoryCovers[$shopData['category_id']] ?? $categoryCovers[11];
+            $logoUrl = 'https://ui-avatars.com/api/?name=' . urlencode($shopData['name']) . '&background=ff5a36&color=fff&size=200';
+
             ShopDetail::create([
                 'shop_id'     => $shop->id,
                 'phone'       => $shopData['phone'],
                 'address'     => $shopData['address'],
                 'description' => $shopData['description'] ?? null,
+                'cover_image' => $coverUrl,
+                'logo'        => $logoUrl,
                 'open_time'   => $shopData['open_time'] ?? null,
                 'close_time'  => $shopData['close_time'] ?? null,
             ]);
@@ -257,6 +333,6 @@ class ShopSeeder extends Seeder
             ]);
         }
 
-        $this->command->info('✅ ShopSeeder: Đã tạo ' . count($shops) . ' shops');
+        $this->command->info('✅ ShopSeeder: Đã tạo ' . count($shops) . ' shops (đầy đủ ảnh cover & logo)');
     }
 }

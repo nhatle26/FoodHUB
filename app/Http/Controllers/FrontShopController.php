@@ -57,7 +57,7 @@ class FrontShopController extends Controller
             'name' => $shop->name,
             'status' => $shop->status === 'active' || $shop->status === 'approved' ? 'Đang mở cửa' : 'Đóng cửa',
             'rating' => $metrics->rating_avg ?? 0,
-            'reviews_count' => $metrics->review_count ?? 0,
+            'reviews_count' => $metrics->total_reviews ?? 0,
             'category' => $shop->category->name ?? 'Món ăn',
             'address' => $details->address ?? 'Chưa cập nhật',
             'hours' => ($details->open_time ?? false) && ($details->close_time ?? false) 
