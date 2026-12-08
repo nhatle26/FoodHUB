@@ -227,3 +227,61 @@ body {
     font-size: 0.85rem;
     color: var(--text-muted);
 }
+
+/* --- RESPONSIVE (TABLET & MOBILE) --- */
+@media (max-width: 991.98px) {
+    .home-banner {
+        padding: 2.5rem 1.5rem;
+        border-radius: 20px;
+    }
+
+    .search-box .btn {
+        padding: 0 1.75rem;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .home-banner {
+        padding: 1.75rem 1rem;
+        border-radius: 16px;
+    }
+
+    .home-banner h1 {
+        font-size: 1.55rem;
+    }
+
+    .home-banner p {
+        font-size: 0.95rem !important;
+    }
+
+    .search-box .form-control {
+        padding: 0.75rem 0.9rem;
+        font-size: 0.92rem;
+    }
+
+    .search-box .btn {
+        padding: 0 1.15rem;
+        font-size: 0.9rem;
+    }
+
+    .category-item {
+        width: 82px;
+        padding: 10px 6px;
+        border-radius: 16px;
+    }
+
+    .category-icon-box {
+        width: 46px;
+        height: 46px;
+        font-size: 1.25rem;
+        border-radius: 14px;
+    }
+
+    .category-item span {
+        font-size: 0.78rem;
+    }
+
+    .shop-card .card-img-top {
+        height: 170px !important;
+    }
+}

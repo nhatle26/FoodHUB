@@ -60,10 +60,16 @@
             </div>
         </aside>
 
+        <!-- Sidebar Backdrop (Mobile/Tablet) -->
+        <div class="shop-sidebar-backdrop" id="shopSidebarBackdrop"></div>
+
         <!-- Main Area -->
         <main class="shop-main">
             <header class="shop-header">
-                <div class="header-title">
+                <div class="header-title d-flex align-items-center gap-3">
+                    <button type="button" class="shop-menu-toggle" id="shopSidebarToggle" aria-label="Mở menu">
+                        <i class="bi bi-list"></i>
+                    </button>
                     <h1>@yield('title', 'Dashboard')</h1>
                 </div>
             </header>
@@ -93,6 +99,26 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const sidebar = document.querySelector('.shop-sidebar');
+            const toggleBtn = document.getElementById('shopSidebarToggle');
+            const backdrop = document.getElementById('shopSidebarBackdrop');
+            if (!sidebar || !toggleBtn || !backdrop) return;
+
+            const closeMenu = () => {
+                sidebar.classList.remove('active');
+                backdrop.classList.remove('active');
+            };
+
+            toggleBtn.addEventListener('click', () => {
+                sidebar.classList.toggle('active');
+                backdrop.classList.toggle('active');
+            });
+
+            backdrop.addEventListener('click', closeMenu);
+        });
+    </script>
     @stack('scripts')
 </body>
 </html>

@@ -381,19 +381,26 @@
                 grid-template-columns: 1fr;
             }
         }
-        @media (max-width: 992px) {
+        @media (max-width: 1023.98px) {
             .admin-shell {
                 grid-template-columns: 1fr;
             }
             .admin-sidebar {
                 flex-direction: row;
+                align-items: center;
                 overflow-x: auto;
-                gap: 14px;
-                padding: 16px;
+                gap: 12px;
+                padding: 12px 16px;
             }
             .admin-logo { display: none; }
-            .nav-group { flex-direction: row; }
-            .admin-content { padding: 16px; }
+            .nav-group { flex-direction: row; flex-wrap: nowrap; }
+            .nav-link-admin { white-space: nowrap; }
+            .admin-content { padding: 16px; overflow-x: hidden; }
+            .admin-card, .table-responsive { overflow-x: auto; }
+            .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 575.98px) {
+            .admin-content { padding: 12px; }
             .card-grid { grid-template-columns: 1fr; }
         }
     </style>
