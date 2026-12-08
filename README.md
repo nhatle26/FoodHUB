@@ -27,9 +27,65 @@ FoodHub là một ứng dụng đặt đồ ăn trực tuyến theo mô hình đ
 ## 🛠 Tech Stack
 
 *   **Backend:** PHP ^8.3 (Laravel 12)
+*   **AI Microservice:** Python 3.12+, FastAPI, scikit-learn, rank-bm25, Qdrant, OpenAI-compatible LLM
 *   **Frontend:** Blade Template, Bootstrap 5 (Custom CSS), Vite, JavaScript
-*   **Database:** MySQL (Production/Local) & SQLite (`:memory:` cho Testing/CI)
-*   **Testing & CI:** PHPUnit 12, GitHub Actions CI
+*   **Database:** MySQL (Production/Local), Qdrant (Vector DB), SQLite (`:memory:` cho Testing/CI)
+*   **Infrastructure & CI:** Docker Compose, PHPUnit 12, Pytest, GitHub Actions CI
+
+## 🧠 Kiến trúc AI Microservice (AI Engineer Portfolio)
+
+```
+┌─────────────────────────┐      HTTP/JSON      ┌──────────────────────────────┐
+│  Laravel 12 (FoodHUB)   │ ──────────────────▶ │  FastAPI AI Service (:8001)  │
+│  - AiServiceClient      │ ◀────────────────── │  - Hybrid Search (BM25+Vec)  │
+│  - SQL Graceful Fallback│                     │  - Grounded RAG Chatbot      │
+└─────────────────────────┘                     │  - Aspect Sentiment (ABSA)   │
+                                                │  - Item-Item CF Recommender  │
+                                                │  - TTL Cache & Rate Limiter  │
+                                                └──────────────┬───────────────┘
+                                                               │
+                                                ┌──────────────▼───────────────┐
+                                                │   Qdrant Vector DB (:6333)   │
+                                                │   & Optional LLM API         │
+                                                └──────────────────────────────┘
+```
+
+### Quyết định thiết kế (Design Decisions)
+1. **Tách Python FastAPI khỏi PHP:** Tận dụng hệ sinh thái ML/NLP (`numpy`, `scikit-learn`, `rank-bm25`, `qdrant-client`) và tách biệt tài nguyên tính toán; Laravel giao tiếp qua `AiServiceClient` kèm **SQL fallback** khi AI service bảo trì.
+2. **Hybrid Search (BM25 + Dense Vector + RRF):** Kết hợp tìm kiếm từ khóa BM25 với dense embedding (TF-IDF + TruncatedSVD, chuẩn hóa dấu tiếng Việt + mở rộng khái niệm ẩm thực) qua **Reciprocal Rank Fusion (RRF)**, lưu trữ trên Qdrant (có in-memory fallback cho CI).
+3. **Grounded RAG chống Hallucination:** Phân tích ràng buộc cứng (ngân sách, dị ứng hải sản/đậu phộng/sữa/trứng/gluten, chế độ ăn vegan/halal/ít dầu mỡ), lọc ứng viên trước khi sinh câu trả lời, bắt buộc trích dẫn `[ID:<id>]`, và từ chối trả lời với câu hỏi ngoài thực đơn hoặc không có món phù hợp.
+4. **Production Guardrails:** Tích hợp **TTL Cache** (giảm độ trễ & chi phí LLM), **Sliding-Window Rate Limiter** (`429 Too Many Requests`), và structured logging.
+
+### Kết quả đo lường (Evaluation Benchmarks)
+Chạy bằng `python ai-service/eval/run_eval.py`:
+
+#### 1. Tìm kiếm món ăn (15 truy vấn ngữ nghĩa & từ khóa, K=5)
+| Phương pháp | Precision@5 | Recall@5 | MRR | NDCG@5 |
+| :--- | :---: | :---: | :---: | :---: |
+| Keyword Baseline | 0.3467 | 0.9389 | 1.0000 | 0.9436 |
+| BM25 | 0.3733 | 0.9833 | 1.0000 | 0.9866 |
+| Dense Vector | 0.3867 | 1.0000 | 1.0000 | 0.9978 |
+| **Hybrid (BM25 + Vector RRF)** | **0.3867** | **1.0000** | **1.0000** | **0.9967** |
+
+#### 2. RAG Chatbot tư vấn món (Bộ eval 50 câu hỏi ràng buộc & ngoài luồng)
+*   **Answer Accuracy (thỏa mãn ngân sách, dị ứng, chế độ ăn, từ chối đúng):** `96.0%` (48/50)
+*   **Hallucination Rate:** `0.0%`
+*   **Citation Validity Rate:** `100.0%`
+
+#### 3. Gợi ý cá nhân hóa (Leave-One-Out trên lịch sử đơn, K=5)
+| Mô hình | HitRate@5 | MRR@5 |
+| :--- | :---: | :---: |
+| Popularity Baseline | 0.2000 | 0.0700 |
+| **Item-Item Collaborative Filtering** | **0.5000** (+150%) | **0.1983** (+183%) |
+
+## 🐳 Chạy toàn bộ hệ thống bằng Docker Compose
+
+```bash
+docker compose up --build
+```
+- **Laravel App:** `http://localhost:8000`
+- **FastAPI AI Service (Swagger):** `http://localhost:8001/docs`
+- **Qdrant Dashboard:** `http://localhost:6333/dashboard`
 
 ## ⚙️ Hướng dẫn cài đặt (Local)
 

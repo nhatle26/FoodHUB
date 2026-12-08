@@ -40,3 +40,24 @@ jobs:
 
       - name: Run PHPUnit test suite
         run: php artisan test
+
+  ai-service:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install AI service dependencies
+        run: pip install -r ai-service/requirements.txt
+
+      - name: Run AI pytest suite
+        run: pytest ai-service/tests/test_api.py -v
+
+      - name: Run AI evaluation suite
+        run: python ai-service/eval/run_eval.py
