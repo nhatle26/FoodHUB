@@ -31,6 +31,12 @@ SECURITY_OR_CODE_PATTERNS = [
     "lo hong", "exploit", "xss", "csrf", "token", "server", "laravel",
 ]
 
+SMALL_TALK_PATTERNS = {
+    "greeting": ["xin chao", "chao ban", "chao shop", "hello", "hi ", "alo"],
+    "thanks": ["cam on", "thank", "tks", "ok ban", "tot qua"],
+    "identity": ["ban la ai", "ten gi", "lam duoc gi", "giup gi"],
+}
+
 
 class RagChatbot:
     """Grounded menu advisor chatbot with constraint filtering and anti-hallucination guardrails."""
@@ -140,7 +146,13 @@ class RagChatbot:
 
         return True
 
-    def _call_llm(self, message: str, candidates: list[ProductDocument], constraints: dict[str, Any]) -> str | None:
+    def _call_llm(
+        self,
+        message: str,
+        candidates: list[ProductDocument],
+        constraints: dict[str, Any],
+        history: list[dict[str, str]] | None = None,
+    ) -> str | None:
         if not self.openai_api_key:
             return None
 
@@ -149,11 +161,18 @@ class RagChatbot:
             for d in candidates
         )
         system_prompt = (
-            "Bạn là nhân viên tư vấn món ăn thân thiện của FoodHUB. "
+            "Bạn là nhân viên tư vấn món ăn nhiệt tình, tự nhiên và thông minh của FoodHUB. "
             "CHỈ được gợi ý các món có trong danh sách MENU bên dưới, tuyệt đối KHÔNG bịa thêm món hoặc giá. "
-            "Trả lời tự nhiên, ngắn gọn bằng tiếng Việt; KHÔNG ghi mã [ID:...] hay ký tự '|' trong câu trả lời.\n"
+            "Trả lời tự nhiên như người thật bằng tiếng Việt, ngắn gọn (2-4 câu), thân thiện; "
+            "KHÔNG ghi mã [ID:...] hay ký tự '|' trong câu trả lời.\n"
             f"Ràng buộc đã phát hiện: {constraints}\n\nMENU:\n{menu_context}"
         )
+        messages_payload: list[dict[str, str]] = [{"role": "system", "content": system_prompt}]
+        for turn in (history or [])[-6:]:
+            if turn.get("role") in ("user", "assistant") and turn.get("content"):
+                messages_payload.append({"role": turn["role"], "content": turn["content"]})
+        messages_payload.append({"role": "user", "content": message})
+
         try:
             with httpx.Client(timeout=25.0) as client:
                 resp = client.post(
@@ -161,11 +180,8 @@ class RagChatbot:
                     headers={"Authorization": f"Bearer {self.openai_api_key}"},
                     json={
                         "model": self.llm_model,
-                        "messages": [
-                            {"role": "system", "content": system_prompt},
-                            {"role": "user", "content": message},
-                        ],
-                        "temperature": 0.3,
+                        "messages": messages_payload,
+                        "temperature": 0.4,
                         "max_tokens": 350,
                     },
                 )
@@ -177,9 +193,54 @@ class RagChatbot:
             logger.warning("LLM API fallback triggered: %s", exc)
             return None
 
-    def chat(self, message: str, top_k: int = 4) -> tuple[ChatResponse, bool]:
-        plain = strip_accents(message.lower())
+    def chat(
+        self,
+        message: str,
+        top_k: int = 4,
+        history: list[dict[str, str]] | None = None,
+    ) -> tuple[ChatResponse, bool]:
+        plain = strip_accents(message.lower()).strip()
         constraints = self.parse_constraints(message)
+
+        if len(plain.split()) <= 6:
+            if any(p in plain for p in SMALL_TALK_PATTERNS["thanks"]):
+                return (
+                    ChatResponse(
+                        answer="Không có chi ạ! Chúc bạn ngon miệng, cần tìm thêm món gì cứ nhắn mình nhé.",
+                        citations=[],
+                        constraints_detected=constraints,
+                        grounded=True,
+                        refused=False,
+                        latency_ms=0.0,
+                    ),
+                    False,
+                )
+            if any(p in plain for p in SMALL_TALK_PATTERNS["identity"]):
+                return (
+                    ChatResponse(
+                        answer="Mình là Trợ lý AI của FoodHUB! Bạn chỉ cần nói ngân sách (vd: dưới 40k), khẩu vị (nóng, cay, ít dầu mỡ) hoặc dị ứng/chế độ ăn (chay, halal), mình sẽ chọn đúng món trong menu cho bạn.",
+                        citations=[],
+                        constraints_detected=constraints,
+                        grounded=True,
+                        refused=False,
+                        latency_ms=0.0,
+                    ),
+                    False,
+                )
+            if any(p in plain for p in SMALL_TALK_PATTERNS["greeting"]) and not any(
+                w in plain for w in ["mon", "an", "uong", "tra", "com", "pho", "bun", "banh"]
+            ):
+                return (
+                    ChatResponse(
+                        answer="Chào bạn! Hôm nay bạn muốn ăn món nóng, đồ ăn vặt, món chay hay uống trà sữa? Nhắn mình ngân sách hoặc khẩu vị để mình gợi ý chuẩn nhất nha!",
+                        citations=[],
+                        constraints_detected=constraints,
+                        grounded=True,
+                        refused=False,
+                        latency_ms=0.0,
+                    ),
+                    False,
+                )
 
         if any(kw in plain for kw in SECURITY_OR_CODE_PATTERNS):
             return (
@@ -249,7 +310,7 @@ class RagChatbot:
             for d in filtered_docs
         ]
 
-        llm_answer = self._call_llm(message, filtered_docs, constraints)
+        llm_answer = self._call_llm(message, filtered_docs, constraints, history=history)
         if llm_answer:
             return (
                 ChatResponse(

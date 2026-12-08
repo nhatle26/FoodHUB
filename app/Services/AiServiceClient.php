@@ -32,12 +32,13 @@ class AiServiceClient
         return $this->post('/search', $payload);
     }
 
-    public function chat(?int $userId, string $message, int $topK = 4): ?array
+    public function chat(?int $userId, string $message, int $topK = 4, array $history = []): ?array
     {
         return $this->post('/rag/chat', [
             'user_id' => $userId,
             'message' => $message,
             'top_k' => $topK,
+            'history' => $history,
         ]);
     }
 

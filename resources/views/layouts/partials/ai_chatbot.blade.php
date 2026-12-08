@@ -320,6 +320,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!toggleBtn || !panel || !form) return;
 
     const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+    const chatHistory = [];
 
     const escapeHtml = (str) => str
         .replace(/&/g, '&amp;')
@@ -392,11 +393,18 @@ document.addEventListener('DOMContentLoaded', () => {
                     'Accept': 'application/json',
                     'X-CSRF-TOKEN': csrf,
                 },
-                body: JSON.stringify({ message: text, top_k: 4 }),
+                body: JSON.stringify({
+                    message: text,
+                    top_k: 4,
+                    history: chatHistory.slice(-6),
+                }),
             });
             const data = await res.json();
             loading.remove();
-            appendMsg(data.answer || 'Không có phản hồi.', false, data.citations || []);
+            const replyText = data.answer || 'Không có phản hồi.';
+            appendMsg(replyText, false, data.citations || []);
+            chatHistory.push({ role: 'user', content: text.slice(0, 500) });
+            chatHistory.push({ role: 'assistant', content: replyText.slice(0, 500) });
         } catch {
             loading.innerHTML = '<div class="ai-msg-text text-danger">Không thể kết nối AI service lúc này.</div>';
         }

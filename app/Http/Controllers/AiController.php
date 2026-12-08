@@ -73,12 +73,16 @@ class AiController extends Controller
         $validated = $request->validate([
             'message' => ['required', 'string', 'max:500'],
             'top_k' => ['nullable', 'integer', 'min:1', 'max:10'],
+            'history' => ['nullable', 'array', 'max:10'],
+            'history.*.role' => ['required_with:history', 'in:user,assistant'],
+            'history.*.content' => ['required_with:history', 'string', 'max:500'],
         ]);
 
         $aiResult = $this->aiClient->chat(
             Auth::id(),
             $validated['message'],
-            (int) ($validated['top_k'] ?? 4)
+            (int) ($validated['top_k'] ?? 4),
+            $validated['history'] ?? []
         );
 
         if ($aiResult === null) {

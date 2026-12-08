@@ -51,10 +51,16 @@ class SearchResponse(BaseModel):
     results: list[SearchHit]
 
 
+class ChatHistoryItem(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(..., min_length=1, max_length=500)
+
+
 class ChatRequest(BaseModel):
     user_id: int | None = None
     message: str = Field(..., min_length=1, max_length=500)
     top_k: int = Field(default=4, ge=1, le=10)
+    history: list[ChatHistoryItem] = Field(default_factory=list)
 
 
 class Citation(BaseModel):

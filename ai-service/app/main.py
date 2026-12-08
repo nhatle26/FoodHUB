@@ -138,14 +138,22 @@ def rag_chat(payload: ChatRequest, request: Request) -> ChatResponse:
         )
 
     started = time.perf_counter()
-    cache_key = TTLCache.make_key("rag", f"{payload.top_k}:{payload.message.strip().lower()}")
-    cached_resp = cache.get(cache_key)
+    history_dicts = [h.model_dump() for h in payload.history]
+    cache_key = TTLCache.make_key(
+        "rag",
+        f"{payload.top_k}:{len(history_dicts)}:{payload.message.strip().lower()}",
+    )
+    cached_resp = cache.get(cache_key) if not history_dicts else None
     if cached_resp is not None:
         return cached_resp.model_copy(
             update={"cached": True, "latency_ms": round((time.perf_counter() - started) * 1000, 2)}
         )
 
-    response, used_llm = rag_chatbot.chat(message=payload.message, top_k=payload.top_k)
+    response, used_llm = rag_chatbot.chat(
+        message=payload.message,
+        top_k=payload.top_k,
+        history=history_dicts,
+    )
     latency_ms = round((time.perf_counter() - started) * 1000, 2)
     response = response.model_copy(update={"latency_ms": latency_ms})
     cache.set(cache_key, response)
