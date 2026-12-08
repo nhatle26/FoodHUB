@@ -15,17 +15,41 @@
         
         <div class="row justify-content-center">
             <div class="col-md-8 col-lg-6">
-                <form action="{{ route('home') }}" method="GET" class="search-box d-flex align-items-center">
+                <form action="{{ route('home') }}" method="GET" class="search-box d-flex align-items-center" id="homeSearchForm">
                     @if(request('category'))
                         <input type="hidden" name="category" value="{{ request('category') }}">
                     @endif
                     <i class="fas fa-search text-muted ms-4"></i>
-                    <input type="text" name="search" value="{{ request('search') }}" class="form-control" placeholder="Tìm kiếm quán ăn, trà sữa, gà rán...">
+                    <input type="text" name="search" id="homeSearchInput" value="{{ request('search') }}" class="form-control" placeholder="Tìm quán ăn hoặc mô tả món (VD: món nóng cay ngày mưa)...">
                     <button class="btn btn-brand" type="submit">Tìm</button>
                 </form>
+                <div class="d-flex justify-content-center align-items-center gap-2 mt-3 flex-wrap">
+                    <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3" id="aiSemanticSearchBtn">
+                        <i class="fas fa-wand-magic-sparkles me-1"></i> Tìm món thông minh (AI)
+                    </button>
+                    <small class="text-muted">Thử: "món nóng, cay, ít dầu mỡ cho ngày mưa"</small>
+                </div>
             </div>
         </div>
     </div>
+
+    <div id="aiSearchResultsSection" class="mb-5 d-none">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="fw-bold mb-0"><i class="fas fa-wand-magic-sparkles text-brand me-2"></i>Kết quả tìm món bằng AI</h4>
+            <button type="button" class="btn btn-sm btn-light rounded-pill" id="aiSearchClearBtn">Đóng</button>
+        </div>
+        <div id="aiSearchGrid" class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4"></div>
+    </div>
+
+    @auth
+    <div id="aiRecommendSection" class="mb-5 d-none">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="fw-bold mb-0"><i class="fas fa-heart text-brand me-2"></i>Gợi ý riêng cho bạn (AI)</h4>
+            <span class="badge bg-light text-dark border" id="aiRecommendStrategy"></span>
+        </div>
+        <div id="aiRecommendGrid" class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4"></div>
+    </div>
+    @endauth
 
     <div class="category-section-header">
         <h4 class="fw-bold mb-0">Khám phá danh mục</h4>
@@ -163,6 +187,64 @@
             rightBtn?.addEventListener('click', () => {
                 slider.scrollBy({ left: 320, behavior: 'smooth' });
             });
+
+            // AI Semantic Search
+            const aiBtn = document.getElementById('aiSemanticSearchBtn');
+            const aiInput = document.getElementById('homeSearchInput');
+            const aiSec = document.getElementById('aiSearchResultsSection');
+            const aiGrid = document.getElementById('aiSearchGrid');
+            const aiClear = document.getElementById('aiSearchClearBtn');
+
+            const renderDishCard = (item, badgeText) => `
+                <div class="col">
+                    <a href="/shop/${item.shop_id}" class="text-decoration-none text-dark">
+                        <div class="card shop-card h-100 p-3">
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                <span class="badge bg-light text-danger border">${badgeText}</span>
+                                <span class="fw-bold text-brand">${Number(item.price).toLocaleString('vi-VN')}₫</span>
+                            </div>
+                            <h6 class="fw-bold mb-1">${item.name}</h6>
+                            <div class="text-muted small mb-2"><i class="fas fa-store me-1"></i>${item.shop_name || 'FoodHUB Shop'}</div>
+                            ${item.description ? `<p class="text-muted small mb-0" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${item.description}</p>` : ''}
+                        </div>
+                    </a>
+                </div>
+            `;
+
+            aiBtn?.addEventListener('click', async () => {
+                const q = (aiInput?.value || '').trim() || 'món nóng, cay, ít dầu mỡ cho ngày mưa';
+                if (aiInput && !aiInput.value.trim()) aiInput.value = q;
+                aiSec?.classList.remove('d-none');
+                aiGrid.innerHTML = '<div class="col-12 text-muted">Đang tìm kiếm bằng Hybrid AI...</div>';
+                try {
+                    const res = await fetch(`{{ route('ai.search') }}?query=${encodeURIComponent(q)}&top_k=4&mode=hybrid`);
+                    const data = await res.json();
+                    const hits = data.results || [];
+                    aiGrid.innerHTML = hits.length
+                        ? hits.map(h => renderDishCard(h, h.matched_reason || data.mode || 'AI')).join('')
+                        : '<div class="col-12 text-muted">Không tìm thấy món phù hợp.</div>';
+                } catch {
+                    aiGrid.innerHTML = '<div class="col-12 text-danger">Không thể kết nối AI service.</div>';
+                }
+            });
+
+            aiClear?.addEventListener('click', () => aiSec?.classList.add('d-none'));
+
+            // Personalized AI Recommendations (logged-in user)
+            const recSec = document.getElementById('aiRecommendSection');
+            const recGrid = document.getElementById('aiRecommendGrid');
+            const recStrat = document.getElementById('aiRecommendStrategy');
+            if (recSec && recGrid) {
+                fetch(`{{ route('ai.recommendations') }}?top_k=4`)
+                    .then(r => r.ok ? r.json() : null)
+                    .then(data => {
+                        if (!data || !data.results || data.results.length === 0) return;
+                        recSec.classList.remove('d-none');
+                        if (recStrat) recStrat.textContent = data.strategy_used === 'item_cf' ? 'Collaborative Filtering' : 'Phổ biến';
+                        recGrid.innerHTML = data.results.map(item => renderDishCard(item, 'Gợi ý AI')).join('');
+                    })
+                    .catch(() => {});
+            }
         });
     </script>
 </div>

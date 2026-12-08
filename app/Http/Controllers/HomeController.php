@@ -12,8 +12,8 @@ class HomeController extends Controller
         // 1. Lấy tất cả danh mục để hiển thị lên thanh Tabs
         $categories = Category::all();
 
-        // 2. Khởi tạo query lấy danh sách quán ăn
-        $query = Shop::query();
+        // 2. Khởi tạo query lấy danh sách quán ăn đang hoạt động
+        $query = Shop::query()->where('status', 'active');
 
         // 3. Xử lý logic tìm kiếm (Search)
         if ($request->has('search') && $request->search != '') {
@@ -39,7 +39,7 @@ class HomeController extends Controller
         // Gán rating thực tế
         $shops->getCollection()->transform(function ($shop) {
             $shop->rating = $shop->metrics->rating_avg ?? 0;
-            $shop->total_reviews = $shop->metrics->review_count ?? 0;
+            $shop->total_reviews = $shop->metrics->total_reviews ?? 0;
             return $shop;
         });
 

@@ -63,6 +63,15 @@
         </div>
     </div>
 
+    <!-- AI Aspect Sentiment Analysis -->
+    <div class="dashboard-section">
+        <div class="section-header">
+            <h2><i class="bi bi-stars text-warning"></i> Phân tích Đánh giá theo Khía cạnh (AI)</h2>
+            <small id="aiInsightSummary">Đang phân tích review...</small>
+        </div>
+        <div id="aiAspectGrid" class="dashboard-stats" style="margin-bottom:0;"></div>
+    </div>
+
     <!-- Recent Orders -->
     <div class="dashboard-section">
         <div class="section-header">
@@ -155,5 +164,39 @@
                 }
             });
         }
+
+        // Load AI Aspect Sentiment Insights
+        fetch("{{ route('shop.ai_insights') }}")
+            .then(r => r.ok ? r.json() : null)
+            .then(data => {
+                const summaryEl = document.getElementById('aiInsightSummary');
+                const gridEl = document.getElementById('aiAspectGrid');
+                if (!data || !summaryEl || !gridEl) {
+                    if (summaryEl) summaryEl.textContent = 'AI service tạm thời ngoại tuyến';
+                    return;
+                }
+                summaryEl.textContent = `${data.total_reviews} đánh giá • Tỉ lệ tích cực: ${Math.round((data.overall_positive_rate || 0) * 100)}%`;
+                const labels = { taste: 'Hương vị', price: 'Giá cả', service: 'Phục vụ', delivery: 'Giao hàng' };
+                gridEl.innerHTML = Object.entries(labels).map(([key, label]) => {
+                    const item = (data.aspect_summary || {})[key] || { positive: 0, negative: 0, positive_rate: 0 };
+                    const pct = Math.round((item.positive_rate || 0) * 100);
+                    return `
+                        <div class="stat-card" style="flex-direction:column;align-items:stretch;gap:8px;">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <strong>${label}</strong>
+                                <span class="badge bg-success-subtle text-success-emphasis">${pct}% tích cực</span>
+                            </div>
+                            <div class="progress" style="height:8px;">
+                                <div class="progress-bar bg-success" style="width:${pct}%"></div>
+                            </div>
+                            <small class="text-muted">Tích cực: ${item.positive} • Tiêu cực: ${item.negative}</small>
+                        </div>
+                    `;
+                }).join('');
+            })
+            .catch(() => {
+                const summaryEl = document.getElementById('aiInsightSummary');
+                if (summaryEl) summaryEl.textContent = 'Không thể tải dữ liệu AI';
+            });
     </script>
 @endpush
