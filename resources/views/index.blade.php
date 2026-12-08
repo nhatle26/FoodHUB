@@ -14,20 +14,24 @@
         <p class="text-muted mb-4 fs-5">Khám phá hàng ngàn món ngon giao tận nơi</p>
         
         <div class="row justify-content-center">
-            <div class="col-md-8 col-lg-6">
-                <form action="{{ route('home') }}" method="GET" class="search-box d-flex align-items-center" id="homeSearchForm">
+            <div class="col-md-10 col-lg-8">
+                <form action="{{ route('home') }}" method="GET" class="search-box d-flex align-items-center gap-2" id="homeSearchForm">
                     @if(request('category'))
                         <input type="hidden" name="category" value="{{ request('category') }}">
                     @endif
-                    <i class="fas fa-search text-muted ms-4"></i>
+                    <i class="fas fa-search search-leading-icon"></i>
                     <input type="text" name="search" id="homeSearchInput" value="{{ request('search') }}" class="form-control" placeholder="Tìm quán ăn hoặc mô tả món (VD: món nóng cay ngày mưa)...">
-                    <button class="btn btn-brand" type="submit">Tìm</button>
-                </form>
-                <div class="d-flex justify-content-center align-items-center gap-2 mt-3 flex-wrap">
-                    <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3" id="aiSemanticSearchBtn">
-                        <i class="fas fa-wand-magic-sparkles me-1"></i> Tìm món thông minh (AI)
+                    <button type="button" class="btn btn-ai-search" id="aiSemanticSearchBtn" title="Tìm món bằng AI">
+                        <i class="fas fa-wand-magic-sparkles"></i>
+                        <span class="d-none d-sm-inline ms-1">Tìm AI</span>
                     </button>
-                    <small class="text-muted">Thử: "món nóng, cay, ít dầu mỡ cho ngày mưa"</small>
+                    <button class="btn btn-brand search-submit-btn" type="submit">Tìm</button>
+                </form>
+                <div class="search-quick-chips mt-3">
+                    <span class="text-muted small me-1">Gợi ý AI:</span>
+                    <button type="button" class="quick-ai-chip" data-query="món nóng, cay, ít dầu mỡ cho ngày mưa">🌧 Ngày mưa nóng cay</button>
+                    <button type="button" class="quick-ai-chip" data-query="món chay thanh đạm dưới 40k">🥗 Món chay &lt; 40k</button>
+                    <button type="button" class="quick-ai-chip" data-query="trà sữa giải nhiệt ngày nắng">🧋 Giải nhiệt</button>
                 </div>
             </div>
         </div>
@@ -214,6 +218,10 @@
             aiBtn?.addEventListener('click', async () => {
                 const q = (aiInput?.value || '').trim() || 'món nóng, cay, ít dầu mỡ cho ngày mưa';
                 if (aiInput && !aiInput.value.trim()) aiInput.value = q;
+                runAiSearch(q);
+            });
+
+            const runAiSearch = async (q) => {
                 aiSec?.classList.remove('d-none');
                 aiGrid.innerHTML = '<div class="col-12 text-muted">Đang tìm kiếm bằng Hybrid AI...</div>';
                 try {
@@ -226,6 +234,14 @@
                 } catch {
                     aiGrid.innerHTML = '<div class="col-12 text-danger">Không thể kết nối AI service.</div>';
                 }
+            };
+
+            document.querySelectorAll('.quick-ai-chip').forEach(chip => {
+                chip.addEventListener('click', () => {
+                    const q = chip.dataset.query;
+                    if (aiInput) aiInput.value = q;
+                    runAiSearch(q);
+                });
             });
 
             aiClear?.addEventListener('click', () => aiSec?.classList.add('d-none'));
