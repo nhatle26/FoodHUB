@@ -28,15 +28,43 @@
                     </tr>
                 </thead>
                 <tbody>
+                    @php
+                        $iconMap = [
+                            'icons/trasua.png' => 'fas fa-mug-hot',
+                            'icons/doanvat.png' => 'fas fa-cookie-bite',
+                            'icons/fastfood.png' => 'fas fa-hamburger',
+                            'icons/com.png' => 'fas fa-box',
+                            'icons/banhmi.png' => 'fas fa-hotdog',
+                            'icons/trangmieng.png' => 'fas fa-ice-cream',
+                            'icons/bunpho.png' => 'fas fa-bowl-rice',
+                            'icons/pizza.png' => 'fas fa-pizza-slice',
+                            'icons/cafe.png' => 'fas fa-coffee',
+                            'icons/haisan.png' => 'fas fa-fish',
+                            'icons/comtam.png' => 'fas fa-utensils',
+                            'icons/chay.png' => 'fas fa-leaf',
+                            'icons/nuocep.png' => 'fas fa-glass-martini-alt',
+                            'icons/mi.png' => 'fas fa-bacon',
+                            'icons/banhngot.png' => 'fas fa-birthday-cake',
+                            'icons/nuong.png' => 'fas fa-fire',
+                            'icons/garan.png' => 'fas fa-drumstick-bite',
+                            'icons/salad.png' => 'fas fa-carrot',
+                        ];
+                    @endphp
                     @forelse($categories as $index => $category)
                         <tr>
                             <td>{{ $categories->firstItem() + $index }}</td>
                             <td>{{ $category->name }}</td>
                             <td>
-                                @if($category->icon)
+                                @if($category->icon && file_exists(storage_path('app/public/' . $category->icon)))
                                     <img src="{{ asset('storage/' . $category->icon) }}" alt="icon" width="42" height="42" style="border-radius:12px; object-fit:cover;">
+                                @elseif($category->icon && isset($iconMap[$category->icon]))
+                                    <span class="d-inline-flex align-items-center justify-content-center" style="width:42px;height:42px;border-radius:12px;background:#fff4f1;color:#ff5a36;font-size:1.15rem;">
+                                        <i class="{{ $iconMap[$category->icon] }}"></i>
+                                    </span>
                                 @else
-                                    —
+                                    <span class="d-inline-flex align-items-center justify-content-center" style="width:42px;height:42px;border-radius:12px;background:#f3f4f6;color:#6b7280;font-size:1.05rem;">
+                                        <i class="fas fa-utensils"></i>
+                                    </span>
                                 @endif
                             </td>
                             <td>{{ $category->slug }}</td>
