@@ -63,8 +63,24 @@
                         </ul>
                     </div>
                 @else
-                    <a href="{{ route('login') }}" class="btn btn-outline-brand px-4 rounded-pill fw-medium">Đăng nhập</a>
-                    <a href="{{ route('register') }}" class="btn btn-brand px-4 rounded-pill fw-medium d-none d-lg-block">Đăng ký</a>
+                    <a href="{{ route('login') }}" class="btn btn-outline-brand px-3 px-lg-4 rounded-pill fw-medium">Đăng nhập</a>
+                    <div class="dropdown">
+                        <button class="btn btn-brand px-3 px-lg-4 rounded-pill fw-medium dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            Đăng ký
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-4 mt-2">
+                            <li>
+                                <a class="dropdown-item py-2" href="{{ route('register') }}">
+                                    <i class="fas fa-user text-brand me-2"></i> Đăng ký Khách hàng
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item py-2" href="{{ route('shop.create') }}">
+                                    <i class="fas fa-store text-brand me-2"></i> Đăng ký Mở quán (Shop)
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
                 @endauth
             </div>
         </div>

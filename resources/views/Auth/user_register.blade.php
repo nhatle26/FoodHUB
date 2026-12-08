@@ -68,8 +68,11 @@
             </button>
         </form>
 
-        <p class="text-center mt-4">
+        <p class="text-center mt-4 mb-2">
             Đã có tài khoản? <a href="{{ route('login') }}" class="text-danger fw-bold text-decoration-none">Đăng nhập</a>
+        </p>
+        <p class="text-center mb-0 small text-muted">
+            Bạn muốn bán hàng trên FoodHUB? <a href="{{ route('shop.create') }}" class="text-danger fw-bold text-decoration-none">Đăng ký đối tác Shop</a>
         </p>
     </div>
 </div>
