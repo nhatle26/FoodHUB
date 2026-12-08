@@ -27,11 +27,19 @@
         </div>
     </div>
 
-    <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="category-section-header">
         <h4 class="fw-bold mb-0">Khám phá danh mục</h4>
+        <div class="category-nav-controls">
+            <button type="button" class="cat-nav-btn" id="catScrollLeft" aria-label="Trượt danh mục sang trái">
+                <i class="fas fa-chevron-left"></i>
+            </button>
+            <button type="button" class="cat-nav-btn" id="catScrollRight" aria-label="Trượt danh mục sang phải">
+                <i class="fas fa-chevron-right"></i>
+            </button>
+        </div>
     </div>
     
-    <div class="category-wrapper mb-5">
+    <div class="category-wrapper mb-5" id="categorySlider">
         <a href="{{ route('home', ['search' => request('search')]) }}" class="category-item {{ !request('category') ? 'active' : '' }}">
             <div class="category-icon-box">
                 <i class="fas fa-th-large"></i>
@@ -43,7 +51,7 @@
             @php
                 $iconMap = [
                     'icons/trasua.png' => 'fas fa-mug-hot',
-                    'icons/doanvan.png' => 'fas fa-cookie',
+                    'icons/doanvat.png' => 'fas fa-cookie-bite',
                     'icons/fastfood.png' => 'fas fa-hamburger',
                     'icons/com.png' => 'fas fa-box',
                     'icons/banhmi.png' => 'fas fa-hotdog',
@@ -141,5 +149,21 @@
         </div>
     @endif
 
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const slider = document.getElementById('categorySlider');
+            const leftBtn = document.getElementById('catScrollLeft');
+            const rightBtn = document.getElementById('catScrollRight');
+            if (!slider) return;
+
+            leftBtn?.addEventListener('click', () => {
+                slider.scrollBy({ left: -320, behavior: 'smooth' });
+            });
+
+            rightBtn?.addEventListener('click', () => {
+                slider.scrollBy({ left: 320, behavior: 'smooth' });
+            });
+        });
+    </script>
 </div>
 @endsection
