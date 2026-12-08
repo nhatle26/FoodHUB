@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AiController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\ProfileController;
 use App\Http\Controllers\Auth\RegisterController;
@@ -42,6 +43,7 @@ Route::prefix('shop')->name('shop.')->middleware(['auth', 'check.role:shop'])->g
     Route::get('/settings', [SettingController::class, 'index'])->name('settings');
     Route::post('/settings', [SettingController::class, 'update'])->name('settings.update');
     Route::post('/settings/toggle-status', [SettingController::class, 'toggleStatus'])->name('settings.toggle_status');
+    Route::get('/ai-insights', [AiController::class, 'shopInsights'])->name('ai_insights');
 });
 
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(function () {
@@ -75,6 +77,10 @@ Route::get('/', [App\Http\Controllers\HomeController::class, 'index'])->name('ho
 Route::get('/shop/{id}', [App\Http\Controllers\FrontShopController::class, 'show'])->name('shop.show');
 Route::get('/shops/{shop}/vouchers', [\App\Http\Controllers\VoucherController::class, 'index'])->name('shops.vouchers.index');
 
+// AI Microservice Proxy Routes
+Route::get('/ai/search', [AiController::class, 'search'])->name('ai.search');
+Route::post('/ai/chat', [AiController::class, 'chat'])->name('ai.chat');
+
 Route::middleware(['auth'])->group(function () {
     // Trang danh sách giỏ hàng
     Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
@@ -94,6 +100,9 @@ Route::middleware(['auth'])->group(function () {
     // Wishlist
     Route::get('/wishlist', [WishlistController::class, 'index'])->name('customer.wishlist.index');
     Route::post('/wishlist/toggle/{shop}', [WishlistController::class, 'toggle'])->name('customer.wishlist.toggle');
+
+    // Personalized AI Recommendations
+    Route::get('/ai/recommendations', [AiController::class, 'recommendations'])->name('ai.recommendations');
 
     // Checkout (unified via CheckoutController + VoucherService)
     Route::get('/checkout', [\App\Http\Controllers\Customer\CheckoutController::class, 'index'])->name('checkout.index');
