@@ -223,21 +223,28 @@
             const aiGrid = document.getElementById('aiSearchGrid');
             const aiClear = document.getElementById('aiSearchClearBtn');
 
-            const renderDishCard = (item, badgeText) => `
+            const renderDishCard = (item, badgeText) => {
+                const imgSrc = item.image || 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=500&q=80';
+                return `
                 <div class="col">
                     <a href="/shop/${item.shop_id}" class="text-decoration-none text-dark">
-                        <div class="card shop-card h-100 p-3">
-                            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-                                <span class="badge bg-light text-danger border">${badgeText}</span>
-                                <span class="fw-bold text-brand">${Number(item.price).toLocaleString('vi-VN')}₫</span>
+                        <div class="card shop-card h-100 overflow-hidden">
+                            <div class="position-relative">
+                                <img src="${imgSrc}" class="card-img-top" alt="${item.name}" style="height: 150px; object-fit: cover;">
+                                <span class="badge-rating" style="background: rgba(255,255,255,0.95); color: #ff5a36;">
+                                    ${Number(item.price).toLocaleString('vi-VN')}₫
+                                </span>
+                                <span class="badge-promo">${badgeText}</span>
                             </div>
-                            <h6 class="fw-bold mb-1">${item.name}</h6>
-                            <div class="text-muted small mb-2"><i class="fas fa-store me-1"></i>${item.shop_name || 'FoodHUB Shop'}</div>
-                            ${item.description ? `<p class="text-muted small mb-0" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${item.description}</p>` : ''}
+                            <div class="card-body p-3">
+                                <h6 class="fw-bold mb-1 text-truncate">${item.name}</h6>
+                                <div class="text-muted small text-truncate"><i class="fas fa-store me-1 text-brand"></i>${item.shop_name || 'FoodHUB Shop'}</div>
+                            </div>
                         </div>
                     </a>
                 </div>
             `;
+            };
 
             aiBtn?.addEventListener('click', async () => {
                 const q = (aiInput?.value || '').trim() || 'món nóng, cay, ít dầu mỡ cho ngày mưa';

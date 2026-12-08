@@ -32,6 +32,7 @@ class AiController extends Controller
 
         $aiResult = $this->aiClient->search($validated['query'], $topK, $mode, $maxPrice);
         if ($aiResult !== null) {
+            $aiResult['results'] = $this->attachProductImages($aiResult['results'] ?? []);
             return response()->json($aiResult);
         }
 
@@ -111,6 +112,7 @@ class AiController extends Controller
 
         $aiResult = $this->aiClient->recommend($userId, $topK, 'collaborative', $interactions ?: null);
         if ($aiResult !== null) {
+            $aiResult['results'] = $this->attachProductImages($aiResult['results'] ?? []);
             return response()->json($aiResult);
         }
 
@@ -161,5 +163,27 @@ class AiController extends Controller
         }
 
         return response()->json($aiResult);
+    }
+
+    private function attachProductImages(array $results): array
+    {
+        if (empty($results)) {
+            return $results;
+        }
+
+        $ids = collect($results)->pluck('product_id')->filter()->unique()->all();
+        $images = Product::query()->whereIn('id', $ids)->pluck('image', 'id');
+
+        return collect($results)->map(function (array $item) use ($images) {
+            $raw = $images[$item['product_id'] ?? 0] ?? null;
+            if ($raw) {
+                $item['image'] = str_starts_with($raw, 'http')
+                    ? $raw
+                    : asset('storage/' . preg_replace('/^\/?(storage\/)?/', '', $raw));
+            } else {
+                $item['image'] = 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=500&q=80';
+            }
+            return $item;
+        })->all();
     }
 }
