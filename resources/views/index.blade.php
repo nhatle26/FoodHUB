@@ -112,15 +112,39 @@
         @endif
     </div>
 
-    <div class="d-flex justify-content-between align-items-end mb-4">
-        <h4 class="fw-bold mb-0">
-            @if(request('search'))
-                Kết quả cho: <span class="text-brand">"{{ request('search') }}"</span>
-            @else
-                Quán ngon gần bạn
-            @endif
-        </h4>
-        <a href="#" class="text-brand text-decoration-none fw-semibold">Xem thêm <i class="fas fa-angle-right ms-1"></i></a>
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+        <div class="d-flex align-items-center flex-wrap gap-2">
+            <h4 class="fw-bold mb-0">
+                @if(request('search'))
+                    Kết quả cho: <span class="text-brand">"{{ request('search') }}"</span>
+                @elseif(!empty($areaFilterActive) && !empty($activeArea))
+                    Quán ngon tại <span class="text-brand">{{ $activeArea }}</span>
+                @else
+                    Quán ngon gần bạn
+                @endif
+            </h4>
+
+            @auth
+                @if(!empty($savedArea))
+                    @if(!empty($areaFilterActive))
+                        <a href="{{ route('home', array_filter(['search' => request('search'), 'category' => request('category')])) }}"
+                           class="btn btn-sm btn-brand rounded-pill px-3">
+                            <i class="fas fa-location-dot me-1"></i> Khu vực của bạn: {{ $savedArea }} <i class="fas fa-times ms-1"></i>
+                        </a>
+                    @else
+                        <a href="{{ route('home', array_filter(['search' => request('search'), 'category' => request('category'), 'my_area' => 1])) }}"
+                           class="btn btn-sm btn-outline-danger rounded-pill px-3">
+                            <i class="fas fa-location-dot me-1"></i> Lọc theo khu vực của bạn ({{ $savedArea }})
+                        </a>
+                    @endif
+                @else
+                    <a href="{{ route('profile') }}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+                        <i class="fas fa-location-dot me-1"></i> Thêm địa chỉ để lọc quán gần bạn
+                    </a>
+                @endif
+            @endauth
+        </div>
+        <a href="{{ route('home') }}" class="text-brand text-decoration-none fw-semibold">Xem tất cả <i class="fas fa-angle-right ms-1"></i></a>
     </div>
 
     @if(isset($shops) && $shops->count() > 0)
