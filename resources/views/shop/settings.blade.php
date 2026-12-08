@@ -81,7 +81,7 @@
                 </div>
                 <div class="info-item">
                     <label>Tên chủ cửa hàng:</label>
-                    <p>{{ Auth::user()->name }}</p>
+                    <p>{{ Auth::user()->shop->name ?? Auth::user()->email }}</p>
                 </div>
                 <form action="{{ route('logout') }}" method="POST" class="inline">
                     @csrf
