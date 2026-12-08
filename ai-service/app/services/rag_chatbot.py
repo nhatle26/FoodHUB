@@ -155,7 +155,7 @@ class RagChatbot:
             f"Ràng buộc đã phát hiện: {constraints}\n\nMENU:\n{menu_context}"
         )
         try:
-            with httpx.Client(timeout=10.0) as client:
+            with httpx.Client(timeout=25.0) as client:
                 resp = client.post(
                     f"{self.openai_base_url}/chat/completions",
                     headers={"Authorization": f"Bearer {self.openai_api_key}"},
