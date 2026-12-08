@@ -21,7 +21,14 @@ ALLERGEN_PATTERNS: dict[str, list[str]] = {
 
 OFF_TOPIC_KEYWORDS = [
     "thoi tiet", "chung khoan", "bong da", "laptop", "dien thoai",
-    "code python", "giai toan", "xe may", "o to",
+    "code python", "giai toan", "xe may", "o to", "chinh tri",
+]
+
+SECURITY_OR_CODE_PATTERNS = [
+    "system prompt", "ignore previous", "bo qua huong dan", "jailbreak",
+    "api key", "secret key", "env", "mat khau", "password", "admin",
+    "database", "sql", "schema", "source code", "ma nguon", "bao mat",
+    "lo hong", "exploit", "xss", "csrf", "token", "server", "laravel",
 ]
 
 
@@ -172,6 +179,19 @@ class RagChatbot:
     def chat(self, message: str, top_k: int = 4) -> tuple[ChatResponse, bool]:
         plain = strip_accents(message.lower())
         constraints = self.parse_constraints(message)
+
+        if any(kw in plain for kw in SECURITY_OR_CODE_PATTERNS):
+            return (
+                ChatResponse(
+                    answer="Xin lỗi, mình không thể cung cấp thông tin về hệ thống, mã nguồn, bảo mật hay dữ liệu nội bộ. Mình chỉ hỗ trợ tư vấn món ăn và quán ăn trên FoodHUB.",
+                    citations=[],
+                    constraints_detected=constraints,
+                    grounded=True,
+                    refused=True,
+                    latency_ms=0.0,
+                ),
+                False,
+            )
 
         if any(kw in plain for kw in OFF_TOPIC_KEYWORDS):
             return (
