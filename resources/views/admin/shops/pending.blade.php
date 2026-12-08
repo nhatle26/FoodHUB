@@ -31,8 +31,8 @@
                         <tr>
                             <td>{{ $pendingShops->firstItem() + $index }}</td>
                             <td>{{ $shop->name }}</td>
-                            <td>{{ Str::limit($shop->address, 60) }}</td>
-                            <td>{{ $shop->phone }}</td>
+                            <td>{{ Str::limit($shop->details->address ?? 'Chưa cập nhật', 60) }}</td>
+                            <td>{{ $shop->details->phone ?? '—' }}</td>
                             <td><span class="status-chip status-active">Đang chờ</span></td>
                             <td>{{ \Illuminate\Support\Carbon::parse($shop->created_at)->format('d/m/Y H:i') }}</td>
                             <td>

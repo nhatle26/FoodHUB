@@ -83,14 +83,20 @@
 
             @forelse($pendingShops as $shop)
                 <div class="pending-shop">
-                    @if($shop->logo)
-                        <img src="{{ asset('storage/' . $shop->logo) }}" alt="shop" class="pending-shop-img" style="object-fit: cover;">
+                    @php
+                        $pendingLogo = $shop->details->logo ?? null;
+                        $pendingAddress = $shop->details->address ?? 'Chưa cập nhật địa chỉ';
+                    @endphp
+                    @if($pendingLogo && file_exists(storage_path('app/public/' . $pendingLogo)))
+                        <img src="{{ asset('storage/' . $pendingLogo) }}" alt="shop" class="pending-shop-img" style="object-fit: cover;">
                     @else
-                        <img src="https://via.placeholder.com/62" alt="shop" class="pending-shop-img">
+                        <div class="pending-shop-img d-flex align-items-center justify-content-center" style="background:#fff4f1;color:#ff5a36;font-size:1.25rem;border-radius:14px;">
+                            <i class="fas fa-store"></i>
+                        </div>
                     @endif
                     <div class="pending-shop-info">
                         <strong>{{ $shop->name }}</strong>
-                        <small>{{ Str::limit($shop->address, 40) }}</small>
+                        <small>{{ Str::limit($pendingAddress, 40) }}</small>
                     </div>
                     <div class="pending-shop-actions">
                         <form action="{{ route('admin.shops.approve', $shop->id) }}" method="POST" class="d-inline">

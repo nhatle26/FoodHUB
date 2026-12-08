@@ -186,7 +186,7 @@
 
         const button = document.querySelector('.btn-checkout');
         const originalText = button.innerText;
-        button.innerText = 'Dang xu ly...';
+        button.innerText = 'Đang xử lý...';
         button.disabled = true;
 
         const items = Object.entries(orderDraft).map(([id, item]) => ({
@@ -211,7 +211,7 @@
             const data = await response.json();
 
             if (!response.ok) {
-                throw new Error(data.message || 'Khong the chuyen sang trang thanh toan.');
+                throw new Error(data.message || 'Không thể chuyển sang trang thanh toán.');
             }
 
             window.location.href = data.redirect;

@@ -17,9 +17,19 @@
             @foreach($wishlists as $wishlist)
                 @if($wishlist->shop)
                 <div class="col-md-4 col-lg-3">
+                    @php
+                        $cover = $wishlist->shop->details->cover_image ?? null;
+                        $coverUrl = $cover
+                            ? (str_starts_with($cover, 'http') ? $cover : asset('storage/' . preg_replace('/^\/?(storage\/)?/', '', $cover)))
+                            : 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=400&q=80';
+                        $logo = $wishlist->shop->details->logo ?? null;
+                        $logoUrl = $logo
+                            ? (str_starts_with($logo, 'http') ? $logo : asset('storage/' . preg_replace('/^\/?(storage\/)?/', '', $logo)))
+                            : 'https://ui-avatars.com/api/?name=' . urlencode($wishlist->shop->name) . '&background=ff5a36&color=fff';
+                    @endphp
                     <div class="card border-0 shadow-sm rounded-4 h-100 overflow-hidden">
                         <div class="position-relative">
-                            <img src="{{ asset($wishlist->shop->details->banner ?? 'images/default-shop.jpg') }}" class="card-img-top" alt="{{ $wishlist->shop->name }}" style="height: 160px; object-fit: cover;">
+                            <img src="{{ $coverUrl }}" class="card-img-top" alt="{{ $wishlist->shop->name }}" style="height: 160px; object-fit: cover;">
                             <form action="{{ route('customer.wishlist.toggle', $wishlist->shop->id) }}" method="POST" class="position-absolute top-0 end-0 m-2">
                                 @csrf
                                 <button type="submit" class="btn btn-light rounded-circle shadow-sm text-danger" style="width: 36px; height: 36px; padding: 0;">
@@ -28,7 +38,7 @@
                             </form>
                         </div>
                         <div class="card-body position-relative pt-4 px-3">
-                            <img src="{{ asset($wishlist->shop->details->logo ?? 'images/default-logo.png') }}" class="position-absolute rounded-circle shadow-sm bg-white" style="width: 60px; height: 60px; top: -30px; left: 16px; object-fit: cover;">
+                            <img src="{{ $logoUrl }}" class="position-absolute rounded-circle shadow-sm bg-white" style="width: 60px; height: 60px; top: -30px; left: 16px; object-fit: cover;">
                             <h5 class="card-title fw-bold text-truncate mb-1">{{ $wishlist->shop->name }}</h5>
                             <p class="text-muted small mb-3 text-truncate"><i class="fas fa-map-marker-alt me-1 text-danger"></i> {{ $wishlist->shop->details->address ?? 'Đang cập nhật địa chỉ' }}</p>
                             <div class="d-grid mt-auto">
