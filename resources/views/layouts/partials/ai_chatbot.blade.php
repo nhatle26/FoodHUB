@@ -1,38 +1,46 @@
 {{-- Floating AI Chatbot Widget --}}
 <div id="aiChatbotRoot" class="ai-chatbot-root">
     <button type="button" id="aiChatToggle" class="ai-chat-fab" aria-label="Mở Trợ lý AI FoodHUB">
-        <i class="fas fa-robot"></i>
+        <span class="ai-fab-pulse"></span>
+        <i class="fas fa-wand-magic-sparkles"></i>
         <span class="d-none d-sm-inline ms-2">Trợ lý AI</span>
     </button>
 
     <div id="aiChatPanel" class="ai-chat-panel d-none" role="dialog" aria-label="Trợ lý AI tư vấn món ăn">
         <div class="ai-chat-header">
             <div class="d-flex align-items-center gap-2">
-                <span class="ai-badge-icon"><i class="fas fa-sparkles"></i></span>
+                <div class="ai-avatar-wrap">
+                    <i class="fas fa-robot"></i>
+                    <span class="ai-status-dot"></span>
+                </div>
                 <div>
-                    <div class="fw-bold" style="font-size:0.95rem;">Trợ lý AI FoodHUB</div>
-                    <div style="font-size:0.75rem;opacity:0.9;">Tư vấn món theo ngân sách, dị ứng &amp; chế độ ăn</div>
+                    <div class="fw-bold d-flex align-items-center gap-1" style="font-size:0.95rem;">
+                        Trợ lý AI FoodHUB
+                        <span class="ai-beta-tag">RAG</span>
+                    </div>
+                    <div style="font-size:0.74rem;opacity:0.9;">Tư vấn món theo ngân sách, dị ứng &amp; chế độ ăn</div>
                 </div>
             </div>
-            <button type="button" id="aiChatClose" class="btn btn-sm text-white border-0" aria-label="Đóng">
+            <button type="button" id="aiChatClose" class="ai-close-btn" aria-label="Đóng">
                 <i class="fas fa-times"></i>
             </button>
         </div>
 
         <div id="aiChatMessages" class="ai-chat-messages">
             <div class="ai-msg ai-msg-bot">
-                Xin chào! Bạn muốn tìm món gì? Mình có thể gợi ý theo thời tiết, ngân sách, dị ứng hoặc chế độ ăn (chay, halal, ít dầu mỡ).
-            </div>
-            <div class="ai-quick-chips" id="aiQuickChips">
-                <button type="button" class="ai-chip" data-q="Gợi ý món nóng, cay, ít dầu mỡ cho ngày mưa">Ngày mưa nóng cay</button>
-                <button type="button" class="ai-chip" data-q="Tìm món chay dưới 40k">Món chay &lt; 40k</button>
-                <button type="button" class="ai-chip" data-q="Mình dị ứng hải sản, gợi ý món ăn trưa">Dị ứng hải sản</button>
+                <div class="ai-msg-text">Xin chào! Bạn muốn ăn gì hôm nay? Mình có thể gợi ý món theo <strong>thời tiết</strong>, <strong>ngân sách</strong>, <strong>dị ứng</strong> hoặc <strong>chế độ ăn</strong> (chay, halal, ít dầu mỡ).</div>
             </div>
         </div>
 
+        <div class="ai-quick-bar" id="aiQuickChips">
+            <button type="button" class="ai-chip" data-q="Gợi ý món nóng, cay, ít dầu mỡ cho ngày mưa">🌧 Ngày mưa nóng cay</button>
+            <button type="button" class="ai-chip" data-q="Tìm món chay dưới 40k">🥗 Món chay &lt; 40k</button>
+            <button type="button" class="ai-chip" data-q="Mình dị ứng hải sản, gợi ý món ăn trưa">🚫 Dị ứng hải sản</button>
+        </div>
+
         <form id="aiChatForm" class="ai-chat-input-row">
-            <input type="text" id="aiChatInput" class="form-control form-control-sm" placeholder="VD: Món nóng dưới 40k không hải sản..." maxlength="500" required>
-            <button type="submit" class="btn btn-brand btn-sm px-3" id="aiChatSend">
+            <input type="text" id="aiChatInput" class="ai-chat-input" placeholder="Nhập nhu cầu (VD: món nóng dưới 40k)..." maxlength="500" required>
+            <button type="submit" class="ai-send-btn" id="aiChatSend" aria-label="Gửi">
                 <i class="fas fa-paper-plane"></i>
             </button>
         </form>
@@ -40,56 +48,264 @@
 </div>
 
 <style>
-.ai-chatbot-root { position: fixed; bottom: 20px; right: 20px; z-index: 1050; }
-.ai-chat-fab {
-    background: linear-gradient(135deg, #ff5a36, #ff7e5f);
-    color: #fff; border: none; border-radius: 999px;
-    padding: 12px 18px; font-weight: 600; font-size: 0.92rem;
-    box-shadow: 0 8px 24px rgba(255, 90, 54, 0.35);
-    cursor: pointer; transition: transform 0.2s ease;
+.ai-chatbot-root {
+    position: fixed;
+    bottom: 22px;
+    right: 22px;
+    z-index: 1050;
 }
-.ai-chat-fab:hover { transform: translateY(-2px); }
+.ai-chat-fab {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    background: linear-gradient(135deg, #ff5a36 0%, #ff7a45 100%);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 13px 20px;
+    font-weight: 600;
+    font-size: 0.92rem;
+    box-shadow: 0 10px 28px rgba(255, 90, 54, 0.38);
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.ai-chat-fab:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 32px rgba(255, 90, 54, 0.45);
+}
+.ai-fab-pulse {
+    position: absolute;
+    inset: -3px;
+    border-radius: 999px;
+    border: 2px solid rgba(255, 90, 54, 0.45);
+    animation: aiPulse 2.4s infinite;
+    pointer-events: none;
+}
+@keyframes aiPulse {
+    0% { transform: scale(1); opacity: 0.7; }
+    100% { transform: scale(1.12); opacity: 0; }
+}
 .ai-chat-panel {
-    position: fixed; bottom: 76px; right: 20px;
-    width: min(370px, calc(100vw - 24px)); height: 470px; max-height: calc(100vh - 100px);
-    background: #fff; border-radius: 20px; overflow: hidden;
-    box-shadow: 0 16px 40px rgba(15, 23, 42, 0.22);
-    display: flex; flex-direction: column; border: 1px solid #f1f3f5;
+    position: fixed;
+    bottom: 84px;
+    right: 22px;
+    width: min(390px, calc(100vw - 24px));
+    height: 510px;
+    max-height: calc(100vh - 110px);
+    background: #ffffff;
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22);
+    display: flex;
+    flex-direction: column;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    animation: aiPanelIn 0.2s ease-out;
+}
+@keyframes aiPanelIn {
+    from { opacity: 0; transform: translateY(10px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
 }
 .ai-chat-header {
-    background: linear-gradient(135deg, #ff5a36, #ff7e5f);
-    color: #fff; padding: 12px 16px;
-    display: flex; justify-content: space-between; align-items: center;
+    background: linear-gradient(135deg, #ff5a36 0%, #ff7a45 100%);
+    color: #fff;
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 }
-.ai-badge-icon {
-    width: 32px; height: 32px; border-radius: 10px;
-    background: rgba(255,255,255,0.2);
-    display: inline-flex; align-items: center; justify-content: center;
+.ai-avatar-wrap {
+    position: relative;
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.2);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.05rem;
 }
+.ai-status-dot {
+    position: absolute;
+    bottom: -2px;
+    right: -2px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #22c55e;
+    border: 2px solid #ff5a36;
+}
+.ai-beta-tag {
+    font-size: 0.65rem;
+    font-weight: 700;
+    background: rgba(255, 255, 255, 0.22);
+    padding: 1px 6px;
+    border-radius: 999px;
+    letter-spacing: 0.04em;
+}
+.ai-close-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+.ai-close-btn:hover { background: rgba(255, 255, 255, 0.28); }
 .ai-chat-messages {
-    flex: 1; overflow-y: auto; padding: 14px;
-    display: flex; flex-direction: column; gap: 10px; background: #f8fafc;
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: #f8fafc;
 }
 .ai-msg {
-    max-width: 88%; padding: 10px 13px; border-radius: 14px;
-    font-size: 0.87rem; line-height: 1.45; white-space: pre-line;
+    max-width: 88%;
+    padding: 10px 14px;
+    border-radius: 16px;
+    font-size: 0.86rem;
+    line-height: 1.5;
+    word-break: break-word;
 }
-.ai-msg-bot { background: #fff; color: #1e293b; border: 1px solid #e2e8f0; align-self: flex-start; }
-.ai-msg-user { background: #ff5a36; color: #fff; align-self: flex-end; }
-.ai-quick-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.ai-chip {
-    background: #fff4f1; color: #ff5a36; border: 1px solid #ffd4c9;
-    border-radius: 999px; padding: 4px 10px; font-size: 0.76rem; cursor: pointer;
+.ai-msg-bot {
+    background: #ffffff;
+    color: #1e293b;
+    border: 1px solid #e2e8f0;
+    border-bottom-left-radius: 4px;
+    align-self: flex-start;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
 }
-.ai-chip:hover { background: #ff5a36; color: #fff; }
-.ai-citation-list { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+.ai-msg-user {
+    background: linear-gradient(135deg, #ff5a36, #ff7a45);
+    color: #ffffff;
+    border-bottom-right-radius: 4px;
+    align-self: flex-end;
+    box-shadow: 0 4px 12px rgba(255, 90, 54, 0.22);
+}
+.ai-citation-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed #e2e8f0;
+}
 .ai-citation-item {
-    display: block; text-decoration: none; background: #fff8f6; border: 1px solid #ffe0d6;
-    border-radius: 10px; padding: 6px 10px; color: #1e293b; font-size: 0.8rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    background: #fff7f5;
+    border: 1px solid #ffe0d6;
+    border-radius: 12px;
+    padding: 7px 10px;
+    color: #1e293b;
+    font-size: 0.8rem;
+    transition: all 0.18s ease;
 }
-.ai-citation-item:hover { border-color: #ff5a36; }
+.ai-citation-item:hover {
+    border-color: #ff5a36;
+    background: #fff1ed;
+    transform: translateX(2px);
+}
+.ai-citation-price {
+    font-weight: 700;
+    color: #ff5a36;
+    white-space: nowrap;
+}
+.ai-quick-bar {
+    display: flex;
+    gap: 6px;
+    padding: 8px 12px;
+    overflow-x: auto;
+    background: #ffffff;
+    border-top: 1px solid #f1f5f9;
+    scrollbar-width: none;
+}
+.ai-quick-bar::-webkit-scrollbar { display: none; }
+.ai-chip {
+    flex: 0 0 auto;
+    background: #fff4f1;
+    color: #e64a28;
+    border: 1px solid #ffd8ce;
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 0.76rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+.ai-chip:hover {
+    background: #ff5a36;
+    color: #ffffff;
+    border-color: #ff5a36;
+}
 .ai-chat-input-row {
-    display: flex; gap: 8px; padding: 10px 12px; background: #fff; border-top: 1px solid #e2e8f0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    background: #ffffff;
+    border-top: 1px solid #e2e8f0;
+}
+.ai-chat-input {
+    flex: 1;
+    border: 1px solid #e2e8f0;
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-size: 0.86rem;
+    outline: none;
+    transition: border-color 0.2s ease;
+}
+.ai-chat-input:focus { border-color: #ff5a36; }
+.ai-send-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: none;
+    background: linear-gradient(135deg, #ff5a36, #ff7a45);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 0.18s ease;
+}
+.ai-send-btn:hover { transform: scale(1.06); }
+.ai-typing {
+    display: inline-flex;
+    gap: 4px;
+    padding: 4px 2px;
+}
+.ai-typing span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #94a3b8;
+    animation: aiBounce 1.2s infinite ease-in-out;
+}
+.ai-typing span:nth-child(2) { animation-delay: 0.2s; }
+.ai-typing span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes aiBounce {
+    0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+    40% { transform: scale(1); opacity: 1; }
+}
+@media (max-width: 575.98px) {
+    .ai-chatbot-root { bottom: 14px; right: 14px; }
+    .ai-chat-panel {
+        right: 12px;
+        bottom: 72px;
+        width: calc(100vw - 24px);
+        height: 460px;
+    }
 }
 </style>
 
@@ -105,26 +321,61 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
 
-    toggleBtn.addEventListener('click', () => panel.classList.toggle('d-none'));
+    const escapeHtml = (str) => str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+
+    const formatBotText = (text) => {
+        return escapeHtml(text)
+            .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+            .replace(/\n/g, '<br>');
+    };
+
+    toggleBtn.addEventListener('click', () => {
+        panel.classList.toggle('d-none');
+        if (!panel.classList.contains('d-none')) {
+            setTimeout(() => input?.focus(), 100);
+        }
+    });
     closeBtn?.addEventListener('click', () => panel.classList.add('d-none'));
 
-    const appendMsg = (text, isUser, citations = []) => {
+    const appendMsg = (text, isUser, citations = [], isLoading = false) => {
         const div = document.createElement('div');
         div.className = 'ai-msg ' + (isUser ? 'ai-msg-user' : 'ai-msg-bot');
-        div.textContent = text;
-        if (!isUser && citations.length > 0) {
-            const list = document.createElement('div');
-            list.className = 'ai-citation-list';
-            citations.forEach(c => {
-                const a = document.createElement('a');
-                a.className = 'ai-citation-item';
-                a.href = `/ai/search?query=${encodeURIComponent(c.name)}`;
-                a.target = '_blank';
-                a.textContent = `🍽 ${c.name} — ${c.shop_name} (${Number(c.price).toLocaleString('vi-VN')}đ)`;
-                list.appendChild(a);
-            });
-            div.appendChild(list);
+
+        if (isLoading) {
+            div.innerHTML = '<div class="ai-typing"><span></span><span></span><span></span></div>';
+        } else if (isUser) {
+            div.textContent = text;
+        } else {
+            const body = document.createElement('div');
+            body.className = 'ai-msg-text';
+            body.innerHTML = formatBotText(text);
+            div.appendChild(body);
+
+            if (citations.length > 0) {
+                const list = document.createElement('div');
+                list.className = 'ai-citation-list';
+                citations.forEach(c => {
+                    const a = document.createElement('a');
+                    a.className = 'ai-citation-item';
+                    a.href = `/ai/search?query=${encodeURIComponent(c.name)}`;
+                    a.target = '_blank';
+                    a.innerHTML = `
+                        <div>
+                            <div class="fw-semibold">${escapeHtml(c.name)}</div>
+                            <div class="text-muted" style="font-size:0.72rem;"><i class="fas fa-store me-1"></i>${escapeHtml(c.shop_name || 'FoodHUB')}</div>
+                        </div>
+                        <span class="ai-citation-price">${Number(c.price).toLocaleString('vi-VN')}₫</span>
+                    `;
+                    list.appendChild(a);
+                });
+                div.appendChild(list);
+            }
         }
+
         messages.appendChild(div);
         messages.scrollTop = messages.scrollHeight;
         return div;
@@ -132,7 +383,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const sendMessage = async (text) => {
         appendMsg(text, true);
-        const loading = appendMsg('Đang tìm món phù hợp...', false);
+        const loading = appendMsg('', false, [], true);
         try {
             const res = await fetch("{{ route('ai.chat') }}", {
                 method: 'POST',
@@ -147,7 +398,7 @@ document.addEventListener('DOMContentLoaded', () => {
             loading.remove();
             appendMsg(data.answer || 'Không có phản hồi.', false, data.citations || []);
         } catch {
-            loading.textContent = 'Không thể kết nối AI service lúc này.';
+            loading.innerHTML = '<div class="ai-msg-text text-danger">Không thể kết nối AI service lúc này.</div>';
         }
     };
 
