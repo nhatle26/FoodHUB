@@ -15,7 +15,7 @@ class ShopManageController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Shop::with('details')
+        $query = Shop::with(['details', 'category'])
             ->withCount('products')
             ->orderByDesc('created_at');
 

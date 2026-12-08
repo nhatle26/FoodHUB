@@ -28,6 +28,11 @@ class Shop extends Model
         return $this->belongsTo(User::class, 'user_id');
     }
 
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class);
+    }
+
     public function details()
     {
         return $this->hasOne(ShopDetail::class);

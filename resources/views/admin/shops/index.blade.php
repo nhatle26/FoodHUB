@@ -82,7 +82,7 @@
                     <td><span class="badge bg-light text-dark border">{{ $shop->category->name ?? '—' }}</span></td>
                     <td class="text-muted small" style="max-width:200px">{{ Str::limit($shop->details->address ?? '—', 45) }}</td>
                     <td class="text-center">
-                        <span class="badge bg-info bg-opacity-15 text-info fw-semibold">{{ $shop->products_count }}</span>
+                        <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle fw-semibold">{{ $shop->products_count }}</span>
                     </td>
                     <td>
                         @php
