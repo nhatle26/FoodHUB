@@ -145,13 +145,13 @@ class RagChatbot:
             return None
 
         menu_context = "\n".join(
-            f"- [ID:{d.id}] {d.name} | Quán: {d.shop_name} | Giá: {int(d.price):,}đ | Mô tả: {d.description}"
+            f"- {d.name} (Quán {d.shop_name}, giá {int(d.price):,}đ): {d.description}"
             for d in candidates
         )
         system_prompt = (
-            "Bạn là trợ lý tư vấn món ăn của FoodHUB. "
+            "Bạn là nhân viên tư vấn món ăn thân thiện của FoodHUB. "
             "CHỈ được gợi ý các món có trong danh sách MENU bên dưới, tuyệt đối KHÔNG bịa thêm món hoặc giá. "
-            "Luôn trích dẫn nguồn theo định dạng [ID:<id>] <tên món> (<tên quán>).\n"
+            "Trả lời tự nhiên, ngắn gọn bằng tiếng Việt; KHÔNG ghi mã [ID:...] hay ký tự '|' trong câu trả lời.\n"
             f"Ràng buộc đã phát hiện: {constraints}\n\nMENU:\n{menu_context}"
         )
         try:
@@ -165,13 +165,14 @@ class RagChatbot:
                             {"role": "system", "content": system_prompt},
                             {"role": "user", "content": message},
                         ],
-                        "temperature": 0.2,
+                        "temperature": 0.3,
                         "max_tokens": 350,
                     },
                 )
                 resp.raise_for_status()
                 data = resp.json()
-                return data["choices"][0]["message"]["content"].strip()
+                raw_text = data["choices"][0]["message"]["content"].strip()
+                return re.sub(r"\[ID:\s*\d+\]\s*", "", raw_text).strip()
         except Exception as exc:
             logger.warning("LLM API fallback triggered: %s", exc)
             return None
@@ -265,7 +266,7 @@ class RagChatbot:
         lines = ["Dựa trên thực đơn FoodHUB, mình gợi ý các món phù hợp cho bạn:"]
         for d in filtered_docs:
             lines.append(
-                f"- [ID:{d.id}] **{d.name}** ({d.shop_name}) — {int(d.price):,}đ: {d.description}"
+                f"- **{d.name}** ({d.shop_name}) — {int(d.price):,}đ: {d.description}"
             )
         answer = "\n".join(lines)
 
