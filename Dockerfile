@@ -18,16 +18,11 @@ RUN composer install --no-interaction --prefer-dist --no-scripts --no-dev
 
 COPY . .
 
-RUN php -r "file_exists('.env') || copy('.env.example', '.env');" \
+RUN rm -f bootstrap/cache/*.php \
+    && php -r "file_exists('.env') || copy('.env.example', '.env');" \
+    && php artisan package:discover --ansi \
     && php artisan storage:link || true
 
 EXPOSE 8000
 
-CMD sh -c ' \
-    if [ "${DB_CONNECTION:-sqlite}" = "sqlite" ]; then \
-        mkdir -p database && touch "${DB_DATABASE:-database/database.sqlite}"; \
-    fi && \
-    if [ -z "$APP_KEY" ]; then php artisan key:generate --force; fi && \
-    php artisan migrate --force --seed && \
-    php artisan serve --host=0.0.0.0 --port="${PORT:-8000}" \
-'
+CMD ["sh", "docker/entrypoint.sh"]

@@ -55,12 +55,14 @@
                             <td class="sold">{{ $product->total_sold }}</td>
                             <td class="revenue text-success fw-bold">{{ number_format($product->total_sold * $product->price, 0, ',', '.') }}₫</td>
                             <td class="actions">
-                                <a href="{{ route('shop.products.edit', $product) }}" class="action-link edit"><i class="bi bi-pencil"></i> Sửa</a>
-                                <form action="{{ route('shop.products.destroy', $product) }}" method="POST" class="action-delete">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="action-link delete" onclick="return confirm('Xác nhận xóa?')"><i class="bi bi-trash3"></i> Xóa</button>
-                                </form>
+                                <div class="d-flex gap-2 align-items-center">
+                                    <a href="{{ route('shop.products.edit', $product) }}" class="action-icon edit" title="Chỉnh sửa" aria-label="Chỉnh sửa"><i class="bi bi-pencil"></i></a>
+                                    <form action="{{ route('shop.products.destroy', $product) }}" method="POST" class="action-delete m-0">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="action-icon delete" title="Xóa" aria-label="Xóa" onclick="return confirm('Xác nhận xóa?')"><i class="bi bi-trash3"></i></button>
+                                    </form>
+                                </div>
                             </td>
                         </tr>
                     @endforeach

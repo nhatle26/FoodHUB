@@ -51,11 +51,11 @@
                                 @endif
                             </td>
                             <td>
-                                <a href="{{ route('admin.users.edit', $user->id) }}" class="btn btn-sm btn-outline-primary me-2">Sửa</a>
+                                <a href="{{ route('admin.users.edit', $user->id) }}" class="btn btn-sm btn-outline-secondary rounded-pill me-1" title="Chỉnh sửa" aria-label="Chỉnh sửa"><i class="fas fa-edit"></i></a>
                                 <form action="{{ route('admin.users.destroy', $user->id) }}" method="POST" class="d-inline">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Xác nhận xóa?')">Xóa</button>
+                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill" title="Xóa" aria-label="Xóa" onclick="return confirm('Xác nhận xóa?')"><i class="fas fa-trash"></i></button>
                                 </form>
                             </td>
                         </tr>
@@ -69,7 +69,7 @@
         </div>
 
         <div class="d-flex justify-content-end mt-4">
-            {{ $users->links('pagination::bootstrap-4') }}
+            {{ $users->links() }}
         </div>
     </div>
 @endsection

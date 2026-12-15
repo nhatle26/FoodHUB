@@ -73,6 +73,36 @@ class HomeController extends Controller
             return $shop;
         });
 
+        // 8. Gợi ý tìm kiếm nhanh cho combobox trang chủ
+        $searchSuggestions = collect();
+        foreach ($categories as $cat) {
+            $searchSuggestions->push([
+                'type' => 'cat',
+                'title' => $cat->name,
+                'meta' => 'Danh mục',
+                'url' => route('home', ['category' => $cat->id]),
+            ]);
+        }
+        $activeShopsQuery = Shop::query()
+            ->where('status', 'active')
+            ->with('category:id,name');
+        if ($activeArea) {
+            $activeShopsQuery->whereHas('details', function ($q) use ($activeArea) {
+                $q->where('address', 'LIKE', '%' . $activeArea . '%');
+            });
+        }
+        $activeShopsList = $activeShopsQuery
+            ->orderBy('name')
+            ->get(['id', 'name', 'category_id']);
+        foreach ($activeShopsList as $s) {
+            $searchSuggestions->push([
+                'type' => 'shop',
+                'title' => $s->name,
+                'meta' => $s->category?->name ?? 'Quán ăn',
+                'url' => route('shop.show', $s->id),
+            ]);
+        }
+
         // Truyền dữ liệu ra view
         return view('index', compact(
             'categories',
@@ -80,7 +110,8 @@ class HomeController extends Controller
             'savedAddress',
             'savedArea',
             'areaFilterActive',
-            'activeArea'
+            'activeArea',
+            'searchSuggestions'
         ));
     }
 

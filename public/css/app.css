@@ -85,64 +85,6 @@ body {
     box-shadow: 0 4px 14px rgba(244, 63, 38, 0.22);
 }
 
-/* Uiverse Sun/Moon Theme Switch */
-.uiverse-theme-switch {
-    position: relative;
-    display: inline-block;
-    width: 54px;
-    height: 28px;
-    flex-shrink: 0;
-    cursor: pointer;
-}
-
-.uiverse-theme-switch input {
-    opacity: 0;
-    width: 0;
-    height: 0;
-}
-
-.uiverse-slider {
-    position: absolute;
-    inset: 0;
-    background-color: #e2e8f0;
-    border: 1px solid var(--border-crisp);
-    border-radius: 999px;
-    transition: background-color 0.28s ease;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 6px;
-    font-size: 0.72rem;
-}
-
-.uiverse-slider::before {
-    content: "";
-    position: absolute;
-    height: 22px;
-    width: 22px;
-    left: 2px;
-    bottom: 2px;
-    background-color: #ffffff;
-    border-radius: 50%;
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
-    transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
-    z-index: 2;
-}
-
-.uiverse-theme-switch input:checked + .uiverse-slider {
-    background-color: #1e293b;
-    border-color: #334155;
-}
-
-.uiverse-theme-switch input:checked + .uiverse-slider::before {
-    transform: translateX(26px);
-    background-color: #f43f26;
-}
-
-.uiverse-icon-sun { color: #f59e0b; }
-.uiverse-icon-moon { color: #64748b; }
-.uiverse-theme-switch input:checked + .uiverse-slider .uiverse-icon-moon { color: #f8fafc; }
-
 /* Uiverse Loader Spinner */
 .uiverse-loader {
     width: 30px;

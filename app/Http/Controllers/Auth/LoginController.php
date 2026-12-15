@@ -11,7 +11,7 @@ class LoginController extends Controller
     // Hiển thị form đăng nhập
     public function showLoginForm()
     {
-        return view('auth.login');
+        return view('Auth.login');
     }
 
     // Xử lý đăng nhập

@@ -112,7 +112,7 @@
         </table>
     </div>
     <div class="card-footer bg-white border-0 pt-0 pb-3 px-4">
-        {{ $shops->links('pagination::bootstrap-5') }}
+        {{ $shops->links() }}
     </div>
 </div>
 @endsection

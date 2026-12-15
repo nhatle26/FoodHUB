@@ -73,3 +73,166 @@
     background: #fff;
     position: relative;
 }
+
+/*
+From Uiverse.io by Smit-Prajapati - https://uiverse.io/Smit-Prajapati/swift-liger-76
+MIT License, Copyright (c) Smit-Prajapati (Smit Prajapati)
+*/
+.uiverse-login-card {
+    width: 100%;
+    max-width: 390px;
+    background: linear-gradient(0deg, rgb(255, 255, 255) 0%, rgb(255, 247, 245) 100%);
+    border-radius: 40px;
+    padding: 28px 35px;
+    border: 5px solid rgb(255, 255, 255);
+    box-shadow: rgba(244, 63, 38, 0.22) 0px 30px 30px -20px;
+    margin: 20px auto;
+}
+
+.uiverse-login-heading {
+    text-align: center;
+    font-weight: 900;
+    font-size: 30px;
+    color: #f43f26;
+}
+
+.uiverse-login-form {
+    margin-top: 20px;
+}
+
+.uiverse-login-input {
+    width: 100%;
+    background: #ffffff;
+    border: none;
+    padding: 15px 20px;
+    border-radius: 20px;
+    margin-top: 15px;
+    box-shadow: rgba(244, 63, 38, 0.14) 0px 10px 10px -5px;
+    border-inline: 2px solid transparent;
+    color: #0f172a;
+}
+
+.uiverse-login-input::-moz-placeholder {
+    color: rgb(170, 170, 170);
+}
+
+.uiverse-login-input::placeholder {
+    color: rgb(170, 170, 170);
+}
+
+.uiverse-login-input:focus {
+    outline: none;
+    border-inline: 2px solid #f43f26;
+}
+
+.uiverse-login-input.is-invalid {
+    border-inline: 2px solid #dc3545;
+}
+
+.uiverse-login-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 12px;
+    padding-inline: 10px;
+    font-size: 12px;
+}
+
+.uiverse-login-forgot a {
+    font-size: 11px;
+    color: #f43f26;
+    text-decoration: none;
+}
+
+.uiverse-login-forgot a:hover {
+    text-decoration: underline;
+}
+
+.uiverse-login-submit {
+    display: block;
+    width: 100%;
+    font-weight: bold;
+    background: linear-gradient(45deg, #f43f26 0%, #ff6b4a 100%);
+    color: #ffffff;
+    padding-block: 15px;
+    margin: 20px auto;
+    border-radius: 20px;
+    box-shadow: rgba(244, 63, 38, 0.35) 0px 20px 10px -15px;
+    border: none;
+    transition: all 0.2s ease-in-out;
+    cursor: pointer;
+}
+
+.uiverse-login-submit:hover {
+    transform: scale(1.03);
+    box-shadow: rgba(244, 63, 38, 0.42) 0px 23px 10px -20px;
+}
+
+.uiverse-login-submit:active {
+    transform: scale(0.95);
+    box-shadow: rgba(244, 63, 38, 0.3) 0px 15px 10px -10px;
+}
+
+.uiverse-social-container {
+    margin-top: 20px;
+}
+
+.uiverse-social-title {
+    display: block;
+    text-align: center;
+    font-size: 11px;
+    color: rgb(150, 150, 150);
+}
+
+.uiverse-social-accounts {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 8px;
+}
+
+.uiverse-social-button {
+    background: linear-gradient(45deg, rgb(15, 23, 42) 0%, rgb(100, 116, 139) 100%);
+    border: 5px solid #ffffff;
+    padding: 5px;
+    border-radius: 50%;
+    width: 42px;
+    aspect-ratio: 1;
+    display: grid;
+    place-content: center;
+    box-shadow: rgba(244, 63, 38, 0.18) 0px 12px 10px -8px;
+    transition: all 0.2s ease-in-out;
+    cursor: pointer;
+}
+
+.uiverse-social-button .uiverse-social-svg {
+    fill: #ffffff;
+    margin: auto;
+}
+
+.uiverse-social-button:hover {
+    transform: scale(1.2);
+}
+
+.uiverse-social-button:active {
+    transform: scale(0.9);
+}
+
+.uiverse-login-agreement {
+    display: block;
+    text-align: center;
+    margin-top: 16px;
+    font-size: 12px;
+    color: #64748b;
+}
+
+.uiverse-login-agreement a {
+    text-decoration: none;
+    color: #f43f26;
+    font-weight: 600;
+}
+
+.uiverse-login-agreement a:hover {
+    text-decoration: underline;
+}

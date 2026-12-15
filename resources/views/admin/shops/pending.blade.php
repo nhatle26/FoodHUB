@@ -36,13 +36,24 @@
                             <td><span class="status-chip status-active">Đang chờ</span></td>
                             <td>{{ \Illuminate\Support\Carbon::parse($shop->created_at)->format('d/m/Y H:i') }}</td>
                             <td>
+                                <a href="{{ route('admin.shops.show', $shop->id) }}"
+                                   class="btn btn-sm btn-outline-primary rounded-pill me-1"
+                                   title="Xem chi tiết" aria-label="Xem chi tiết">
+                                    <i class="fas fa-eye"></i>
+                                </a>
                                 <form action="{{ route('admin.shops.approve', $shop->id) }}" method="POST" class="d-inline">
                                     @csrf
-                                    <button type="submit" class="btn btn-sm btn-success">Duyệt</button>
+                                    <button type="submit" class="btn btn-sm btn-success rounded-pill me-1"
+                                            title="Duyệt shop" aria-label="Duyệt shop">
+                                        <i class="fas fa-check"></i>
+                                    </button>
                                 </form>
                                 <form action="{{ route('admin.shops.reject', $shop->id) }}" method="POST" class="d-inline">
                                     @csrf
-                                    <button type="submit" class="btn btn-sm btn-outline-danger">Từ chối</button>
+                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill"
+                                            title="Từ chối" aria-label="Từ chối">
+                                        <i class="fas fa-times"></i>
+                                    </button>
                                 </form>
                             </td>
                         </tr>
@@ -56,7 +67,7 @@
         </div>
 
         <div class="d-flex justify-content-end mt-4">
-            {{ $pendingShops->links('pagination::bootstrap-4') }}
+            {{ $pendingShops->links() }}
         </div>
     </div>
 @endsection

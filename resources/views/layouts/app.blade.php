@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-bs-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -43,27 +43,6 @@
     @include('layouts.partials.ai_chatbot')
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const toggleInput = document.getElementById('darkModeSwitch');
-            const rootElement = document.documentElement;
-
-            const applyTheme = (theme) => {
-                rootElement.setAttribute('data-bs-theme', theme);
-                localStorage.setItem('theme', theme);
-                if (toggleInput) {
-                    toggleInput.checked = theme === 'dark';
-                }
-            };
-
-            const savedTheme = localStorage.getItem('theme') || 'light';
-            applyTheme(savedTheme);
-
-            toggleInput?.addEventListener('change', () => {
-                applyTheme(toggleInput.checked ? 'dark' : 'light');
-            });
-        });
-    </script>
     @yield('scripts')
 </body>
 </html>

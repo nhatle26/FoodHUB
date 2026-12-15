@@ -89,7 +89,7 @@
                                     <form action="{{ route('checkout.items.remove', $item['product_id']) }}" method="POST" class="d-inline ms-2">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-2 py-0">Xoa</button>
+                                        <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-2 py-0" title="Xóa món" aria-label="Xóa món"><i class="fas fa-trash"></i></button>
                                     </form>
                                 </div>
                             </div>

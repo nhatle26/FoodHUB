@@ -49,12 +49,14 @@
                         @endif
                     </td>
                     <td class="text-end pe-4">
-                        <a href="{{ route('shop.vouchers.edit', $voucher->id) }}" class="btn btn-sm btn-outline-primary me-2">Sửa</a>
-                        <form action="{{ route('shop.vouchers.destroy', $voucher->id) }}" method="POST" class="d-inline">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Bạn chắc chắn muốn xóa voucher này?')">Xóa</button>
-                        </form>
+                        <div class="d-inline-flex gap-2 align-items-center">
+                            <a href="{{ route('shop.vouchers.edit', $voucher->id) }}" class="action-icon edit" title="Chỉnh sửa" aria-label="Chỉnh sửa"><i class="bi bi-pencil"></i></a>
+                            <form action="{{ route('shop.vouchers.destroy', $voucher->id) }}" method="POST" class="d-inline m-0">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="action-icon delete" title="Xóa" aria-label="Xóa" onclick="return confirm('Bạn chắc chắn muốn xóa voucher này?')"><i class="bi bi-trash3"></i></button>
+                            </form>
+                        </div>
                     </td>
                 </tr>
                 @empty
@@ -67,7 +69,7 @@
     </div>
     @if($vouchers->hasPages())
     <div class="card-footer bg-white border-0 mt-2">
-        {{ $vouchers->links('pagination::bootstrap-5') }}
+        {{ $vouchers->links() }}
     </div>
     @endif
 </div>

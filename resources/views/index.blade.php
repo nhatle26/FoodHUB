@@ -4,6 +4,140 @@
 
 @section('styles')
     <link rel="stylesheet" href="{{ asset('css/home.css') }}">
+    <style>
+        /* Lucian UX/UI Prompt #429 · MIT License (c) 2026 Seokwoooo */
+        :root {
+            --u429-surface: #FFFFFF;
+            --u429-surface-2: #F5F3EF;
+            --u429-surface-3: #EAE7E1;
+            --u429-ink: #16151B;
+            --u429-ink-2: #57535F;
+            --u429-ink-3: #8E8A97;
+            --u429-line: rgba(22, 21, 27, .09);
+            --u429-line-2: rgba(22, 21, 27, .17);
+            --u429-accent: #f43f26;
+            --u429-accent-soft: rgba(244, 63, 38, .12);
+            --u429-shadow-strong: rgba(40, 30, 80, .25);
+            --u429-ease: cubic-bezier(.2, .8, .2, 1);
+        }
+        :root[data-bs-theme="dark"],
+        :root[data-theme="dark"] {
+            --u429-surface: #13141C;
+            --u429-surface-2: #1A1B25;
+            --u429-surface-3: #252632;
+            --u429-ink: #F4F0E8;
+            --u429-ink-2: rgba(244, 240, 232, .68);
+            --u429-ink-3: rgba(244, 240, 232, .42);
+            --u429-line: rgba(255, 255, 255, .08);
+            --u429-line-2: rgba(255, 255, 255, .16);
+            --u429-accent: #ff6b4a;
+            --u429-accent-soft: rgba(255, 107, 74, .16);
+            --u429-shadow-strong: rgba(0, 0, 0, .72);
+        }
+        .u429 { position: relative; width: 100%; text-align: left; }
+        .u429-kb {
+            flex: none;
+            height: 24px;
+            padding: 0 7px;
+            border-radius: 7px;
+            display: grid;
+            place-items: center;
+            background: var(--u429-surface-2);
+            box-shadow: inset 0 0 0 1px var(--u429-line);
+            font: inherit;
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--u429-ink-3);
+        }
+        .u429-dd {
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: calc(100% + 8px);
+            padding: 6px;
+            border-radius: 16px;
+            background: var(--u429-surface);
+            box-shadow: 0 0 0 1px var(--u429-line-2), 0 22px 44px -18px var(--u429-shadow-strong);
+            transform-origin: 50% 0;
+            opacity: 0;
+            transform: translateY(-8px) scale(.96);
+            visibility: hidden;
+            z-index: 1060;
+            transition: opacity .16s var(--u429-ease), transform .2s var(--u429-ease), visibility 0s linear .2s;
+        }
+        .u429.is-open .u429-dd {
+            opacity: 1;
+            transform: none;
+            visibility: visible;
+            transition: opacity .18s var(--u429-ease), transform .5s cubic-bezier(.3, 1.4, .5, 1), visibility 0s;
+        }
+        .u429-pill {
+            position: absolute;
+            left: 6px;
+            right: 6px;
+            top: 6px;
+            height: 40px;
+            border-radius: 10px;
+            background: color-mix(in srgb, var(--u429-ink) 7%, transparent);
+            transform: translateY(var(--py, 0px));
+            opacity: var(--po, 0);
+            pointer-events: none;
+            transition: transform .45s cubic-bezier(.3, 1.5, .5, 1), opacity .15s;
+        }
+        .u429-lb { position: relative; }
+        .u429-o {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            height: 40px;
+            padding: 0 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            color: var(--u429-ink-2);
+        }
+        .u429.is-open .u429-o {
+            animation: u429-row .45s cubic-bezier(.3, 1.4, .5, 1) both;
+            animation-delay: calc(var(--i, 0) * 35ms);
+        }
+        @keyframes u429-row { from { opacity: 0; transform: translateY(-6px); } }
+        .u429-o[aria-selected="true"] { color: var(--u429-ink); }
+        .u429-ic {
+            flex: none;
+            width: 26px;
+            height: 26px;
+            border-radius: 8px;
+            display: grid;
+            place-items: center;
+            background: var(--u429-surface-2);
+            color: var(--u429-ink-2);
+        }
+        .u429-ic svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+        .u429-ic.is-av { border-radius: 50%; background: var(--u429-accent-soft); color: var(--u429-accent); font-size: 11px; font-weight: 700; }
+        .u429-t { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .u429-t mark { background: none; color: var(--u429-accent); font-weight: 700; padding: 0; }
+        .u429-m { flex: none; font-size: 11.5px; color: var(--u429-ink-3); }
+        .u429-en {
+            flex: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 6px;
+            display: grid;
+            place-items: center;
+            box-shadow: inset 0 0 0 1px var(--u429-line-2);
+            font-size: 11px;
+            color: var(--u429-ink-3);
+            opacity: 0;
+            transform: scale(.6);
+            transition: opacity .15s, transform .35s cubic-bezier(.34, 1.7, .5, 1);
+        }
+        .u429-o[aria-selected="true"] .u429-en { opacity: 1; transform: none; }
+        .u429-no { padding: 10px 12px; font-size: 13px; color: var(--u429-ink-3); }
+        .u429-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+        @media (prefers-reduced-motion: reduce) {
+            .u429, .u429 * { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+        }
+    </style>
 @endsection
 
 @section('content')
@@ -15,18 +149,35 @@
         
         <div class="row justify-content-center">
             <div class="col-md-10 col-lg-8">
-                <form action="{{ route('home') }}" method="GET" class="search-box d-flex align-items-center gap-2" id="homeSearchForm">
-                    @if(request('category'))
-                        <input type="hidden" name="category" value="{{ request('category') }}">
-                    @endif
-                    <i class="fas fa-search search-leading-icon"></i>
-                    <input type="text" name="search" id="homeSearchInput" value="{{ request('search') }}" class="form-control" placeholder="Tìm quán ăn hoặc mô tả món (VD: món nóng cay ngày mưa)...">
-                    <button type="button" class="btn btn-ai-search" id="aiSemanticSearchBtn" title="Tìm món bằng AI">
-                        <i class="fas fa-wand-magic-sparkles"></i>
-                        <span class="d-none d-sm-inline ms-1">Tìm AI</span>
-                    </button>
-                    <button class="btn btn-brand search-submit-btn" type="submit">Tìm</button>
-                </form>
+                <div class="u429" id="homeSearchU429">
+                    <form action="{{ route('home') }}" method="GET" class="search-box d-flex align-items-center gap-2" id="homeSearchForm">
+                        @if(request('category'))
+                            <input type="hidden" name="category" value="{{ request('category') }}">
+                        @endif
+                        <i class="fas fa-search search-leading-icon"></i>
+                        <input
+                            type="text"
+                            name="search"
+                            id="homeSearchInput"
+                            value="{{ request('search') }}"
+                            class="form-control"
+                            role="combobox"
+                            aria-expanded="false"
+                            aria-autocomplete="list"
+                            autocomplete="off"
+                            spellcheck="false"
+                            placeholder="Tìm quán ăn hoặc mô tả món (VD: món nóng cay ngày mưa)..."
+                        >
+                        <kbd class="u429-kb d-none d-md-grid" aria-hidden="true"></kbd>
+                        <button type="button" class="btn btn-ai-search" id="aiSemanticSearchBtn" title="Tìm món bằng AI">
+                            <i class="fas fa-wand-magic-sparkles"></i>
+                            <span class="d-none d-sm-inline ms-1">Tìm AI</span>
+                        </button>
+                        <button class="btn btn-brand search-submit-btn" type="submit">Tìm</button>
+                    </form>
+                    <div class="u429-dd"><i class="u429-pill" aria-hidden="true"></i><div class="u429-lb" role="listbox"></div></div>
+                    <p class="u429-live" role="status"></p>
+                </div>
                 <div class="search-quick-chips mt-3">
                     <span class="text-muted small me-1">Gợi ý AI:</span>
                     <button type="button" class="quick-ai-chip" data-query="món nóng, cay, ít dầu mỡ cho ngày mưa">🌧 Ngày mưa nóng cay</button>
@@ -191,7 +342,7 @@
         </div>
 
         <div class="d-flex justify-content-center">
-            {{ $shops->appends(request()->query())->links('pagination::bootstrap-5') }}
+            {{ $shops->appends(request()->query())->links() }}
         </div>
     @else
         <div class="text-center py-5 my-5">
@@ -203,6 +354,117 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
+            // Lucian #429 Search Combobox
+            (function () {
+                const root = document.getElementById('homeSearchU429');
+                if (!root) return;
+                const input = root.querySelector('#homeSearchInput');
+                const kbd = root.querySelector('.u429-kb');
+                const pill = root.querySelector('.u429-pill');
+                const lb = root.querySelector('.u429-lb');
+                const live = root.querySelector('.u429-live');
+                const dd = root.querySelector('.u429-dd');
+                const mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || '');
+                const uid = 'u429' + Math.random().toString(36).slice(2, 7);
+                lb.id = uid + 'lb';
+                input.setAttribute('aria-controls', lb.id);
+                if (kbd) kbd.textContent = mac ? '⌘K' : 'Ctrl K';
+
+                const DATA = @json($searchSuggestions ?? []);
+                const ICONS = {
+                    cat: '<path d="M4 6h16M4 12h10M4 18h14"/>',
+                    shop: '<path d="M3 9l1.5-5h15L21 9a2.5 2.5 0 0 1-4.5 1.5 2.5 2.5 0 0 1-4.5 0 2.5 2.5 0 0 1-4.5 0A2.5 2.5 0 0 1 3 9Z"/><path d="M5 11.5V20h14v-8.5"/>'
+                };
+                let list = [], act = -1;
+
+                const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+                const hl = (s, t) => {
+                    const i = s.toLowerCase().indexOf(t);
+                    return i < 0 ? esc(s) : esc(s.slice(0, i)) + '<mark>' + esc(s.slice(i, i + t.length)) + '</mark>' + esc(s.slice(i + t.length));
+                };
+                const setOpen = (v) => {
+                    root.classList.toggle('is-open', v);
+                    input.setAttribute('aria-expanded', v ? 'true' : 'false');
+                    if (!v) input.removeAttribute('aria-activedescendant');
+                };
+                const paint = (jump) => {
+                    lb.querySelectorAll('.u429-o').forEach((o, i) => o.setAttribute('aria-selected', i === act ? 'true' : 'false'));
+                    if (jump) { pill.style.transition = 'none'; void pill.offsetWidth; }
+                    pill.style.setProperty('--py', (Math.max(0, act) * 40) + 'px');
+                    pill.style.setProperty('--po', act >= 0 ? 1 : 0);
+                    if (jump) { void pill.offsetWidth; pill.style.transition = ''; }
+                    if (act >= 0) input.setAttribute('aria-activedescendant', uid + act);
+                    else input.removeAttribute('aria-activedescendant');
+                };
+                const render = () => {
+                    const t = input.value.trim().toLowerCase();
+                    if (!t) { list = []; setOpen(false); return; }
+                    list = DATA
+                        .filter((d) => d.title.toLowerCase().includes(t) || (d.meta || '').toLowerCase().includes(t))
+                        .sort((a, b) => (a.title.toLowerCase().startsWith(t) ? 0 : 1) - (b.title.toLowerCase().startsWith(t) ? 0 : 1))
+                        .slice(0, 5);
+                    lb.innerHTML = list.length ? list.map((d, i) => {
+                        const ic = d.type === 'shop'
+                            ? `<span class="u429-ic is-av" aria-hidden="true">${esc(d.title.charAt(0).toUpperCase())}</span>`
+                            : `<span class="u429-ic" aria-hidden="true"><svg viewBox="0 0 24 24">${ICONS.cat}</svg></span>`;
+                        return `<div class="u429-o" role="option" id="${uid}${i}" aria-selected="false" style="--i:${i}">${ic}<span class="u429-t">${hl(d.title, t)}</span><span class="u429-m">${esc(d.meta || '')}</span><span class="u429-en" aria-hidden="true">↵</span></div>`;
+                    }).join('') : '<div class="u429-no">Không có quán/danh mục khớp — nhấn Enter để tìm hoặc "Tìm AI"</div>';
+
+                    const was = root.classList.contains('is-open');
+                    setOpen(true);
+                    if (!was) Array.from(lb.children).forEach((o) => { o.style.animation = 'none'; void o.offsetWidth; o.style.animation = ''; });
+                    act = list.length ? 0 : -1;
+                    paint(true);
+                    live.textContent = list.length ? `${list.length} gợi ý` : 'Không có gợi ý';
+                };
+                const choose = (i) => {
+                    const d = list[i];
+                    if (!d) return;
+                    setOpen(false);
+                    if (d.url) window.location.href = d.url;
+                };
+
+                input.addEventListener('input', render);
+                input.addEventListener('click', () => { if (!root.classList.contains('is-open') && input.value.trim()) render(); });
+                input.addEventListener('keydown', (e) => {
+                    const open = root.classList.contains('is-open');
+                    if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && list.length) {
+                        e.preventDefault();
+                        if (!open) { render(); return; }
+                        act = (act + (e.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length;
+                        paint(false);
+                    } else if (e.key === 'Enter' && open && act >= 0) {
+                        e.preventDefault();
+                        choose(act);
+                    } else if (e.key === 'Escape' && open) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        setOpen(false);
+                    }
+                });
+                document.addEventListener('keydown', (e) => {
+                    if ((e.metaKey || e.ctrlKey) && (e.key === 'k' || e.key === 'K')) {
+                        e.preventDefault();
+                        input.focus({ preventScroll: true });
+                        input.select();
+                    }
+                });
+                dd.addEventListener('mousedown', (e) => e.preventDefault());
+                lb.addEventListener('pointermove', (e) => {
+                    const o = e.target.closest('.u429-o');
+                    if (!o) return;
+                    const i = Array.prototype.indexOf.call(lb.children, o);
+                    if (i !== act) { act = i; paint(false); }
+                });
+                lb.addEventListener('click', (e) => {
+                    const o = e.target.closest('.u429-o');
+                    if (o) choose(Array.prototype.indexOf.call(lb.children, o));
+                });
+                root.addEventListener('focusout', (e) => {
+                    if (e.relatedTarget && !root.contains(e.relatedTarget)) setOpen(false);
+                });
+            })();
+
             const slider = document.getElementById('categorySlider');
             const leftBtn = document.getElementById('catScrollLeft');
             const rightBtn = document.getElementById('catScrollRight');

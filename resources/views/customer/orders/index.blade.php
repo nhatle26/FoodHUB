@@ -186,7 +186,7 @@
                         <form action="{{ route('customer.orders.cancel', $order->id) }}" method="POST" class="d-inline">
                             @csrf
                             <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill"
-                                    onclick="return confirm('Bạn chắc chắn muốn hủy đơn hàng này?')">Hủy đơn</button>
+                                    onclick="return confirm('Bạn chắc chắn muốn hủy đơn hàng này?')"><i class="fas fa-times me-1"></i> Hủy đơn</button>
                         </form>
                         @endif
                         <a href="{{ route('customer.orders.show', $order->id) }}"
@@ -200,7 +200,7 @@
         </div>
 
         <div class="mt-4 d-flex justify-content-center">
-            {{ $orders->appends(request()->query())->links('pagination::bootstrap-5') }}
+            {{ $orders->appends(request()->query())->links() }}
         </div>
     @else
         <div class="text-center py-5">

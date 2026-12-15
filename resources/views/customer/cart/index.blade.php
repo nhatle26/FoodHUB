@@ -54,7 +54,7 @@
                                 <form action="{{ route('cart.remove', $item->id) }}" method="POST" class="d-inline ms-2">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-2 py-0">Xóa</button>
+                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-2 py-0" title="Xóa món" aria-label="Xóa món"><i class="fas fa-trash"></i></button>
                                 </form>
                             </div>
                         </div>

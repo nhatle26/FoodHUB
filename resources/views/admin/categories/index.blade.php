@@ -75,11 +75,11 @@
                                 </span>
                             </td>
                             <td>
-                                <a href="{{ route('admin.categories.edit', $category->id) }}" class="btn btn-sm btn-outline-primary me-2">Sửa</a>
+                                <a href="{{ route('admin.categories.edit', $category->id) }}" class="btn btn-sm btn-outline-secondary rounded-pill me-1" title="Chỉnh sửa" aria-label="Chỉnh sửa"><i class="fas fa-edit"></i></a>
                                 <form action="{{ route('admin.categories.destroy', $category->id) }}" method="POST" class="d-inline">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Bạn có chắc muốn xoá danh mục này?')">Xoá</button>
+                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill" title="Xóa" aria-label="Xóa" onclick="return confirm('Bạn có chắc muốn xoá danh mục này?')"><i class="fas fa-trash"></i></button>
                                 </form>
                             </td>
                         </tr>
@@ -93,7 +93,7 @@
         </div>
 
         <div class="d-flex justify-content-end mt-4">
-            {{ $categories->links('pagination::bootstrap-4') }}
+            {{ $categories->links() }}
         </div>
     </div>
 @endsection

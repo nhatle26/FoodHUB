@@ -75,9 +75,26 @@ body {
 }
 .auth-card {
     width: 100%;
-    border: 0;
-    border-radius: 22px;
-    box-shadow: 0 20px 55px rgba(15, 23, 42, 0.08);
+    background: linear-gradient(0deg, rgb(255, 255, 255) 0%, rgb(255, 247, 245) 100%);
+    border: 5px solid rgb(255, 255, 255);
+    border-radius: 40px;
+    box-shadow: rgba(244, 63, 38, 0.22) 0px 30px 30px -20px;
+}
+.auth-card h2 {
+    font-weight: 900;
+    color: #f43f26;
+}
+.auth-card .form-control {
+    background: #ffffff;
+    border: none;
+    border-radius: 20px !important;
+    box-shadow: rgba(244, 63, 38, 0.14) 0px 10px 10px -5px;
+    border-inline: 2px solid transparent;
+}
+.auth-card .form-control:focus {
+    outline: none;
+    box-shadow: rgba(244, 63, 38, 0.18) 0px 10px 12px -5px;
+    border-inline: 2px solid #f43f26;
 }
 .step-progress {
     display: flex;
@@ -257,14 +274,22 @@ body {
     color: #ea580c;
 }
 .btn-foodhub {
-    background: #ff5a36;
-    border-color: #ff5a36;
+    background: linear-gradient(45deg, #f43f26 0%, #ff6b4a 100%);
+    border: none;
+    border-radius: 20px !important;
     color: #fff;
+    box-shadow: rgba(244, 63, 38, 0.35) 0px 20px 10px -15px;
+    transition: all 0.2s ease-in-out;
 }
 .btn-foodhub:hover {
-    background: #ee4d2d;
-    border-color: #ee4d2d;
+    background: linear-gradient(45deg, #f43f26 0%, #ff6b4a 100%);
     color: #fff;
+    transform: scale(1.02);
+    box-shadow: rgba(244, 63, 38, 0.42) 0px 23px 10px -20px;
+}
+.btn-foodhub:active {
+    transform: scale(0.96);
+    box-shadow: rgba(244, 63, 38, 0.3) 0px 15px 10px -10px;
 }
 .auth-feature-icon {
     width: 28px;

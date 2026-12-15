@@ -28,8 +28,13 @@
             </select>
         </div>
         <div class="col-md-5 d-flex gap-2">
-            <button type="submit" class="btn btn-primary flex-grow-1"><i class="bi bi-filter"></i> Lọc kết quả</button>
-            <a href="{{ route('admin.orders.export', request()->all()) }}" class="btn btn-success"><i class="bi bi-file-earmark-excel"></i> Xuất CSV</a>
+            <button type="submit" class="btn btn-primary flex-grow-1"><i class="fas fa-filter me-1"></i> Lọc kết quả</button>
+            <a href="{{ route('admin.orders.export', request()->all()) }}"
+               class="btn btn-success"
+               data-export-confirm
+               data-export-scope="{{ request()->filled('status') || request()->filled('shop_id') ? 'danh sách đơn hàng đang lọc' : 'tất cả đơn hàng' }}">
+                <i class="fas fa-file-excel me-1"></i> Xuất Excel
+            </a>
         </div>
     </form>
 </div>
@@ -87,7 +92,7 @@
     </div>
     @if($orders->hasPages())
     <div class="mt-4 d-flex justify-content-end">
-        {{ $orders->appends(request()->query())->links('pagination::bootstrap-5') }}
+        {{ $orders->appends(request()->query())->links() }}
     </div>
     @endif
 </div>

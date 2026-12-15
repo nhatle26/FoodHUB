@@ -95,14 +95,13 @@
                         </div>
 
                         <div class="w-100">
-                            <label class="form-label fw-semibold">Mật khẩu</label>
-                            <div class="input-icon-field">
-                                <span class="input-icon">
-                                    <svg viewBox="0 0 16 16" class="icon-svg" aria-hidden="true"><path d="M8 1a2 2 0 0 1 2 2v4H6V3a2 2 0 0 1 2-2zm3 6V3a3 3 0 0 0-6 0v4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/></svg>
-                                </span>
-                                <input type="password" name="password" id="password"
-                                    class="form-control rounded-4 py-2 input-with-icon @error('password') is-invalid @enderror" placeholder="Tối thiểu 8 ký tự">
-                            </div>
+                            <x-lucian-password
+                                name="password"
+                                input-id="password"
+                                label="Mật khẩu"
+                                placeholder="Tối thiểu 8 ký tự"
+                                :required="true"
+                            />
                             @error('password') <div class="invalid-feedback d-block small mt-1">{{ $message }}</div> @enderror
                         </div>
                     </div>
