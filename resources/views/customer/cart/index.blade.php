@@ -134,6 +134,17 @@
 
                 <div class="card border-0 shadow-sm rounded-4 mb-4">
                     <div class="card-body p-4">
+                        <h6 class="fw-bold mb-3 small text-muted text-uppercase">Mã giảm giá (Voucher)</h6>
+                        <div class="input-group">
+                            <input type="text" name="voucher_code" id="cartVoucherInput" class="form-control bg-light border-0 rounded-start-3" placeholder="Nhập mã voucher (VD: HOAMOI, SAVE10...)" value="{{ old('voucher_code') }}">
+                            <a href="{{ route('checkout.index') }}" class="btn btn-outline-danger rounded-end-3 fw-semibold" title="Mở trang thanh toán chi tiết">Chọn voucher</a>
+                        </div>
+                        <small class="text-muted d-block mt-2">Mã giảm giá sẽ được kiểm tra và áp dụng tự động khi xác nhận đặt hàng.</small>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm rounded-4 mb-4">
+                    <div class="card-body p-4">
                         <h6 class="fw-bold mb-4">Phương thức thanh toán</h6>
                         <div class="list-group gap-3">
                             <label class="list-group-item d-flex align-items-center justify-content-between p-3 border-danger rounded-3 bg-danger-subtle cursor-pointer shadow-sm" style="border-width: 2px;">

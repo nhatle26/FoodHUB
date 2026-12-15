@@ -65,6 +65,13 @@ class AiServiceClient
         return $this->post('/recommend', $payload);
     }
 
+    public function indexProducts(array $products): ?array
+    {
+        return $this->post('/index/products', [
+            'products' => $products,
+        ]);
+    }
+
     private function post(string $path, array $payload): ?array
     {
         try {

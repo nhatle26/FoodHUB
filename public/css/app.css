@@ -157,6 +157,41 @@ body {
     to { transform: rotate(360deg); }
 }
 
+/* Global Dark Mode consistency for customer/auth cards & forms */
+[data-bs-theme="dark"] .bg-white,
+[data-bs-theme="dark"] .card,
+[data-bs-theme="dark"] .dropdown-menu,
+[data-bs-theme="dark"] .auth-card,
+[data-bs-theme="dark"] .menu-item-card,
+[data-bs-theme="dark"] .shop-info-card,
+[data-bs-theme="dark"] .cart-summary {
+    background-color: var(--surface-bg) !important;
+    color: var(--text-strong) !important;
+    border-color: var(--border-crisp) !important;
+}
+
+[data-bs-theme="dark"] .bg-light {
+    background-color: var(--surface-subtle) !important;
+    color: var(--text-strong) !important;
+}
+
+[data-bs-theme="dark"] .text-dark {
+    color: var(--text-strong) !important;
+}
+
+[data-bs-theme="dark"] .form-control,
+[data-bs-theme="dark"] .form-select,
+[data-bs-theme="dark"] .input-group-text {
+    background-color: var(--surface-subtle);
+    color: var(--text-strong);
+    border-color: var(--border-crisp);
+}
+
+[data-bs-theme="dark"] footer {
+    background-color: var(--surface-bg) !important;
+    border-top: 1px solid var(--border-crisp);
+}
+
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
         animation-duration: 0.01ms !important;

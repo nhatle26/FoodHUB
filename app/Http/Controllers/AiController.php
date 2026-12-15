@@ -166,6 +166,15 @@ class AiController extends Controller
             ], 503);
         }
 
+        $commentsById = collect($reviews)->pluck('comment', 'id');
+        if (! empty($aiResult['reviews']) && is_array($aiResult['reviews'])) {
+            $aiResult['reviews'] = collect($aiResult['reviews'])->map(function (array $item) use ($commentsById) {
+                $item['comment'] = $commentsById[$item['review_id'] ?? 0] ?? '';
+
+                return $item;
+            })->all();
+        }
+
         return response()->json($aiResult);
     }
 

@@ -69,7 +69,8 @@
             <h2><i class="bi bi-stars text-warning"></i> Phân tích Đánh giá theo Khía cạnh (AI)</h2>
             <small id="aiInsightSummary">Đang phân tích review...</small>
         </div>
-        <div id="aiAspectGrid" class="dashboard-stats" style="margin-bottom:0;"></div>
+        <div id="aiAspectGrid" class="dashboard-stats" style="margin-bottom:16px;"></div>
+        <div id="aiReviewDetailsList" class="d-flex flex-column gap-2"></div>
     </div>
 
     <!-- Recent Orders -->
@@ -193,6 +194,31 @@
                         </div>
                     `;
                 }).join('');
+
+                const listEl = document.getElementById('aiReviewDetailsList');
+                const reviews = (data.reviews || []).slice(0, 5);
+                if (listEl && reviews.length > 0) {
+                    listEl.innerHTML = '<div class="fw-semibold small text-muted mt-2 mb-1">Chi tiết đánh giá gần đây</div>' + reviews.map(r => {
+                        const tags = Object.entries(r.aspects || {})
+                            .filter(([, s]) => s !== 'not_mentioned')
+                            .map(([k, s]) => {
+                                const cls = s === 'positive'
+                                    ? 'bg-success-subtle text-success-emphasis'
+                                    : (s === 'negative' ? 'bg-danger-subtle text-danger-emphasis' : 'bg-secondary-subtle text-secondary-emphasis');
+                                const sign = s === 'positive' ? '+' : (s === 'negative' ? '-' : '~');
+                                return `<span class="badge ${cls} rounded-pill">${labels[k] || k}: ${sign}</span>`;
+                            }).join(' ');
+                        return `
+                            <div class="p-3 rounded-3 border bg-light-subtle">
+                                <div class="d-flex justify-content-between align-items-center mb-1 flex-wrap gap-2">
+                                    <span class="fw-semibold text-warning">${'★'.repeat(r.rating || 5)}</span>
+                                    <div class="d-flex flex-wrap gap-1">${tags || '<span class="badge bg-light text-muted">Chung</span>'}</div>
+                                </div>
+                                <div class="small text-body">${r.comment || 'Không có bình luận.'}</div>
+                            </div>
+                        `;
+                    }).join('');
+                }
             })
             .catch(() => {
                 const summaryEl = document.getElementById('aiInsightSummary');
