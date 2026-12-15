@@ -1,10 +1,10 @@
-/* public/css/home.css */
+/* public/css/home.css — Lucian Minimalist Red-Orange + Uiverse */
 :root {
-    --primary-color: #ff5a36; /* Màu cam đỏ chủ đạo của FoodHub */
-    --primary-hover: #e64c2d; /* Màu đậm hơn khi hover */
-    --bg-light: #f8f9fa;
-    --text-main: #2b2b2b;
-    --text-muted: #888888;
+    --primary-color: #f43f26;
+    --primary-hover: #dc2f18;
+    --bg-light: var(--surface-subtle, #f8fafc);
+    --text-main: var(--text-strong, #0f172a);
+    --text-muted: var(--text-muted, #64748b);
 }
 
 body {
@@ -13,25 +13,26 @@ body {
 
 /* --- HERO BANNER & SEARCH --- */
 .home-banner {
-    /* Đổi gradient sang tông cam nhạt đồng bộ với #ff5a36 */
-    background: linear-gradient(135deg, #fff2ef 0%, #ffe6e2 100%);
-    border-radius: 24px;
-    padding: 3.5rem 2rem;
+    background: var(--surface-bg, #ffffff);
+    border: 1px solid var(--border-crisp, #e2e8f0);
+    border-radius: 22px;
+    padding: 3rem 2rem;
     position: relative;
+    box-shadow: var(--shadow-crisp);
 }
 
 .search-box {
-    box-shadow: 0 12px 32px rgba(255, 90, 54, 0.14);
-    border: 1.5px solid rgba(255, 90, 54, 0.18);
+    border: 1.5px solid var(--border-crisp, #e2e8f0);
     border-radius: 999px;
-    background: #ffffff;
-    padding: 6px 6px 6px 18px;
-    transition: box-shadow 0.25s ease, border-color 0.25s ease;
+    background: var(--surface-subtle, #f8fafc);
+    padding: 5px 5px 5px 18px;
+    transition: box-shadow 0.22s ease, border-color 0.22s ease, background-color 0.22s ease;
 }
 
 .search-box:focus-within {
+    background: var(--surface-bg, #ffffff);
     border-color: var(--primary-color);
-    box-shadow: 0 14px 36px rgba(255, 90, 54, 0.22);
+    box-shadow: 0 0 0 4px rgba(244, 63, 38, 0.12);
 }
 
 .search-leading-icon {
@@ -88,19 +89,19 @@ body {
 }
 
 .quick-ai-chip {
-    border: 1px solid rgba(255, 90, 54, 0.2);
-    background: rgba(255, 255, 255, 0.85);
-    color: #4b5563;
+    border: 1px solid var(--border-crisp, #e2e8f0);
+    background: var(--surface-bg, #ffffff);
+    color: var(--text-muted);
     border-radius: 999px;
-    padding: 4px 12px;
+    padding: 5px 12px;
     font-size: 0.8rem;
     font-weight: 500;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: all 0.18s ease;
 }
 
 .quick-ai-chip:hover {
-    background: #fff4f1;
+    background: var(--brand-light, #fff3f1);
     color: var(--primary-color);
     border-color: var(--primary-color);
     transform: translateY(-1px);
@@ -123,14 +124,13 @@ body {
     width: 36px;
     height: 36px;
     border-radius: 50%;
-    border: 1px solid #e9ecef;
-    background: #ffffff;
+    border: 1px solid var(--border-crisp, #e2e8f0);
+    background: var(--surface-bg, #ffffff);
     color: var(--text-main);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
     transition: all 0.2s ease;
 }
 
@@ -183,39 +183,38 @@ body {
     text-decoration: none;
     color: var(--text-main);
     padding: 12px 8px;
-    border-radius: 20px;
-    background: #ffffff;
-    border: 1px solid #f1f3f5;
-    box-shadow: 0 4px 14px rgba(0,0,0,0.04);
-    transition: all 0.25s ease;
+    border-radius: 16px;
+    background: var(--surface-bg, #ffffff);
+    border: 1px solid var(--border-crisp, #e2e8f0);
+    transition: all 0.2s ease;
 }
 
 .category-item:hover {
-    transform: translateY(-4px);
-    border-color: rgba(255, 90, 54, 0.35);
-    box-shadow: 0 10px 22px rgba(255, 90, 54, 0.12);
+    transform: translateY(-3px);
+    border-color: var(--primary-color);
+    box-shadow: 0 6px 16px rgba(244, 63, 38, 0.12);
     color: var(--primary-color);
 }
 
 .category-item.active {
-    background: linear-gradient(135deg, #ff5a36, #ff7e5f);
+    background: linear-gradient(135deg, var(--primary-color), #ff613d);
     border-color: transparent;
     color: #ffffff;
-    box-shadow: 0 10px 22px rgba(255, 90, 54, 0.28);
+    box-shadow: 0 6px 16px rgba(244, 63, 38, 0.25);
 }
 
 .category-icon-box {
-    width: 54px;
-    height: 54px;
-    background-color: #fff4f1;
-    border-radius: 16px;
+    width: 50px;
+    height: 50px;
+    background-color: var(--brand-light, #fff3f1);
+    border-radius: 14px;
     display: flex;
     align-items: center;
     justify-content: center;
     margin-bottom: 0.6rem;
-    font-size: 1.45rem;
+    font-size: 1.35rem;
     color: var(--primary-color);
-    transition: all 0.25s ease;
+    transition: all 0.2s ease;
 }
 
 .category-item:hover .category-icon-box {
@@ -238,20 +237,22 @@ body {
     overflow: hidden;
 }
 
-/* --- SHOP CARDS --- */
+/* --- SHOP CARDS (Lucian Crisp Border + Uiverse Lift) --- */
 .shop-card {
-    border: none;
-    border-radius: 20px;
+    border: 1px solid var(--border-crisp, #e2e8f0);
+    border-radius: 18px;
     overflow: hidden;
-    background: white;
-    box-shadow: 0 4px 16px rgba(0,0,0,0.04);
-    transition: all 0.3s ease;
+    background: var(--surface-bg, #ffffff);
+    color: var(--text-main);
+    box-shadow: var(--shadow-crisp);
+    transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
     cursor: pointer;
 }
 
 .shop-card:hover {
-    transform: translateY(-6px);
-    box-shadow: 0 12px 28px rgba(0,0,0,0.08);
+    transform: translateY(-4px);
+    border-color: rgba(244, 63, 38, 0.45);
+    box-shadow: 0 10px 24px rgba(244, 63, 38, 0.1);
 }
 
 .shop-card .card-img-top {

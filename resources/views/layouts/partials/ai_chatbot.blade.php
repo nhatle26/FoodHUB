@@ -1,4 +1,4 @@
-{{-- Floating AI Chatbot Widget --}}
+{{-- Floating AI Chatbot Widget (Lucian AI Prompt Box + Uiverse Style) --}}
 <div id="aiChatbotRoot" class="ai-chatbot-root">
     <button type="button" id="aiChatToggle" class="ai-chat-fab" aria-label="Mở Trợ lý AI FoodHUB">
         <span class="ai-fab-pulse"></span>
@@ -14,11 +14,11 @@
                     <span class="ai-status-dot"></span>
                 </div>
                 <div>
-                    <div class="fw-bold d-flex align-items-center gap-1" style="font-size:0.95rem;">
+                    <div class="fw-bold d-flex align-items-center gap-2" style="font-size:0.95rem;">
                         Trợ lý AI FoodHUB
                         <span class="ai-beta-tag">RAG</span>
                     </div>
-                    <div style="font-size:0.74rem;opacity:0.9;">Tư vấn món theo ngân sách, dị ứng &amp; chế độ ăn</div>
+                    <div style="font-size:0.73rem;opacity:0.9;">Tư vấn món theo ngân sách, dị ứng &amp; chế độ ăn</div>
                 </div>
             </div>
             <button type="button" id="aiChatClose" class="ai-close-btn" aria-label="Đóng">
@@ -38,11 +38,13 @@
             <button type="button" class="ai-chip" data-q="Mình dị ứng hải sản, gợi ý món ăn trưa">🚫 Dị ứng hải sản</button>
         </div>
 
-        <form id="aiChatForm" class="ai-chat-input-row">
-            <input type="text" id="aiChatInput" class="ai-chat-input" placeholder="Nhập nhu cầu (VD: món nóng dưới 40k)..." maxlength="500" required>
-            <button type="submit" class="ai-send-btn" id="aiChatSend" aria-label="Gửi">
-                <i class="fas fa-paper-plane"></i>
-            </button>
+        <form id="aiChatForm" class="ai-prompt-box-wrap">
+            <div class="ai-prompt-box">
+                <input type="text" id="aiChatInput" class="ai-chat-input" placeholder="Nhập nhu cầu (VD: món nóng dưới 40k)..." maxlength="500" required>
+                <button type="submit" class="ai-send-btn" id="aiChatSend" aria-label="Gửi">
+                    <i class="fas fa-arrow-up"></i>
+                </button>
+            </div>
         </form>
     </div>
 </div>
@@ -58,26 +60,26 @@
     position: relative;
     display: inline-flex;
     align-items: center;
-    background: linear-gradient(135deg, #ff5a36 0%, #ff7a45 100%);
-    color: #fff;
-    border: none;
+    background: linear-gradient(135deg, var(--brand-color, #f43f26) 0%, #ff613d 100%);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.18);
     border-radius: 999px;
-    padding: 13px 20px;
+    padding: 12px 20px;
     font-weight: 600;
     font-size: 0.92rem;
-    box-shadow: 0 10px 28px rgba(255, 90, 54, 0.38);
+    box-shadow: 0 8px 24px rgba(244, 63, 38, 0.34);
     cursor: pointer;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 .ai-chat-fab:hover {
     transform: translateY(-2px);
-    box-shadow: 0 14px 32px rgba(255, 90, 54, 0.45);
+    box-shadow: 0 12px 28px rgba(244, 63, 38, 0.42);
 }
 .ai-fab-pulse {
     position: absolute;
     inset: -3px;
     border-radius: 999px;
-    border: 2px solid rgba(255, 90, 54, 0.45);
+    border: 2px solid rgba(244, 63, 38, 0.4);
     animation: aiPulse 2.4s infinite;
     pointer-events: none;
 }
@@ -87,18 +89,19 @@
 }
 .ai-chat-panel {
     position: fixed;
-    bottom: 84px;
+    bottom: 82px;
     right: 22px;
-    width: min(390px, calc(100vw - 24px));
-    height: 510px;
-    max-height: calc(100vh - 110px);
-    background: #ffffff;
-    border-radius: 22px;
+    width: min(392px, calc(100vw - 24px));
+    height: 515px;
+    max-height: calc(100vh - 108px);
+    background: var(--surface-bg, #ffffff);
+    color: var(--text-strong, #0f172a);
+    border-radius: 20px;
     overflow: hidden;
-    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22);
+    box-shadow: 0 18px 46px rgba(15, 23, 42, 0.2);
     display: flex;
     flex-direction: column;
-    border: 1px solid rgba(15, 23, 42, 0.08);
+    border: 1px solid var(--border-crisp, #e2e8f0);
     animation: aiPanelIn 0.2s ease-out;
 }
 @keyframes aiPanelIn {
@@ -106,23 +109,23 @@
     to { opacity: 1; transform: translateY(0) scale(1); }
 }
 .ai-chat-header {
-    background: linear-gradient(135deg, #ff5a36 0%, #ff7a45 100%);
-    color: #fff;
-    padding: 14px 16px;
+    background: linear-gradient(135deg, var(--brand-color, #f43f26) 0%, #ff613d 100%);
+    color: #ffffff;
+    padding: 13px 16px;
     display: flex;
     justify-content: space-between;
     align-items: center;
 }
 .ai-avatar-wrap {
     position: relative;
-    width: 38px;
-    height: 38px;
-    border-radius: 12px;
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
     background: rgba(255, 255, 255, 0.2);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.05rem;
+    font-size: 1rem;
 }
 .ai-status-dot {
     position: absolute;
@@ -132,13 +135,13 @@
     height: 10px;
     border-radius: 50%;
     background: #22c55e;
-    border: 2px solid #ff5a36;
+    border: 2px solid var(--brand-color, #f43f26);
 }
 .ai-beta-tag {
-    font-size: 0.65rem;
+    font-size: 0.64rem;
     font-weight: 700;
     background: rgba(255, 255, 255, 0.22);
-    padding: 1px 6px;
+    padding: 1px 7px;
     border-radius: 999px;
     letter-spacing: 0.04em;
 }
@@ -148,7 +151,7 @@
     border-radius: 50%;
     border: none;
     background: rgba(255, 255, 255, 0.16);
-    color: #fff;
+    color: #ffffff;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -163,7 +166,7 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
-    background: #f8fafc;
+    background: var(--surface-subtle, #f8fafc);
 }
 .ai-msg {
     max-width: 88%;
@@ -174,19 +177,17 @@
     word-break: break-word;
 }
 .ai-msg-bot {
-    background: #ffffff;
-    color: #1e293b;
-    border: 1px solid #e2e8f0;
+    background: var(--surface-bg, #ffffff);
+    color: var(--text-strong, #0f172a);
+    border: 1px solid var(--border-crisp, #e2e8f0);
     border-bottom-left-radius: 4px;
     align-self: flex-start;
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
 }
 .ai-msg-user {
-    background: linear-gradient(135deg, #ff5a36, #ff7a45);
+    background: linear-gradient(135deg, var(--brand-color, #f43f26), #ff613d);
     color: #ffffff;
     border-bottom-right-radius: 4px;
     align-self: flex-end;
-    box-shadow: 0 4px 12px rgba(255, 90, 54, 0.22);
 }
 .ai-citation-list {
     display: flex;
@@ -194,7 +195,7 @@
     gap: 6px;
     margin-top: 8px;
     padding-top: 8px;
-    border-top: 1px dashed #e2e8f0;
+    border-top: 1px dashed var(--border-crisp, #e2e8f0);
 }
 .ai-citation-item {
     display: flex;
@@ -202,22 +203,21 @@
     align-items: center;
     gap: 8px;
     text-decoration: none;
-    background: #fff7f5;
-    border: 1px solid #ffe0d6;
+    background: var(--brand-light, #fff3f1);
+    border: 1px solid rgba(244, 63, 38, 0.22);
     border-radius: 12px;
     padding: 7px 10px;
-    color: #1e293b;
+    color: var(--text-strong, #0f172a);
     font-size: 0.8rem;
-    transition: all 0.18s ease;
+    transition: border-color 0.18s ease, transform 0.18s ease;
 }
 .ai-citation-item:hover {
-    border-color: #ff5a36;
-    background: #fff1ed;
+    border-color: var(--brand-color, #f43f26);
     transform: translateX(2px);
 }
 .ai-citation-price {
     font-weight: 700;
-    color: #ff5a36;
+    color: var(--brand-color, #f43f26);
     white-space: nowrap;
 }
 .ai-quick-bar {
@@ -225,16 +225,16 @@
     gap: 6px;
     padding: 8px 12px;
     overflow-x: auto;
-    background: #ffffff;
-    border-top: 1px solid #f1f5f9;
+    background: var(--surface-bg, #ffffff);
+    border-top: 1px solid var(--border-crisp, #e2e8f0);
     scrollbar-width: none;
 }
 .ai-quick-bar::-webkit-scrollbar { display: none; }
 .ai-chip {
     flex: 0 0 auto;
-    background: #fff4f1;
-    color: #e64a28;
-    border: 1px solid #ffd8ce;
+    background: var(--surface-subtle, #f8fafc);
+    color: var(--text-strong, #0f172a);
+    border: 1px solid var(--border-crisp, #e2e8f0);
     border-radius: 999px;
     padding: 5px 11px;
     font-size: 0.76rem;
@@ -243,34 +243,46 @@
     transition: all 0.18s ease;
 }
 .ai-chip:hover {
-    background: #ff5a36;
+    background: var(--brand-color, #f43f26);
     color: #ffffff;
-    border-color: #ff5a36;
+    border-color: var(--brand-color, #f43f26);
 }
-.ai-chat-input-row {
+.ai-prompt-box-wrap {
+    padding: 10px 12px;
+    background: var(--surface-bg, #ffffff);
+    border-top: 1px solid var(--border-crisp, #e2e8f0);
+}
+.ai-prompt-box {
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 10px 12px;
-    background: #ffffff;
-    border-top: 1px solid #e2e8f0;
+    background: var(--surface-subtle, #f8fafc);
+    border: 1.5px solid var(--border-crisp, #e2e8f0);
+    border-radius: 999px;
+    padding: 4px 4px 4px 14px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+.ai-prompt-box:focus-within {
+    background: var(--surface-bg, #ffffff);
+    border-color: var(--brand-color, #f43f26);
+    box-shadow: 0 0 0 3px rgba(244, 63, 38, 0.12);
 }
 .ai-chat-input {
     flex: 1;
-    border: 1px solid #e2e8f0;
-    border-radius: 999px;
-    padding: 8px 14px;
+    border: none;
+    background: transparent;
+    color: var(--text-strong, #0f172a);
     font-size: 0.86rem;
     outline: none;
-    transition: border-color 0.2s ease;
+    min-width: 0;
 }
-.ai-chat-input:focus { border-color: #ff5a36; }
+.ai-chat-input::placeholder { color: var(--text-muted, #64748b); }
 .ai-send-btn {
-    width: 36px;
-    height: 36px;
+    width: 34px;
+    height: 34px;
     border-radius: 50%;
     border: none;
-    background: linear-gradient(135deg, #ff5a36, #ff7a45);
+    background: linear-gradient(135deg, var(--brand-color, #f43f26), #ff613d);
     color: #ffffff;
     display: inline-flex;
     align-items: center;
@@ -289,7 +301,7 @@
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: #94a3b8;
+    background: var(--text-muted, #94a3b8);
     animation: aiBounce 1.2s infinite ease-in-out;
 }
 .ai-typing span:nth-child(2) { animation-delay: 0.2s; }

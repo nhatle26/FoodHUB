@@ -254,7 +254,7 @@
 
             const runAiSearch = async (q) => {
                 aiSec?.classList.remove('d-none');
-                aiGrid.innerHTML = '<div class="col-12 text-muted">Đang tìm kiếm bằng Hybrid AI...</div>';
+                aiGrid.innerHTML = '<div class="col-12 d-flex align-items-center gap-3 py-3 text-muted"><div class="uiverse-loader"></div><span>Đang tìm món phù hợp bằng Hybrid AI...</span></div>';
                 try {
                     const res = await fetch(`{{ route('ai.search') }}?query=${encodeURIComponent(q)}&top_k=4&mode=hybrid`);
                     const data = await res.json();

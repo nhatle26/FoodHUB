@@ -16,19 +16,13 @@
     <style>
         body {
             font-family: 'Inter', sans-serif;
-            background-color: var(--bs-body-bg);
             min-height: 100vh;
             display: flex;
             flex-direction: column;
-            transition: background-color 0.3s ease, color 0.3s ease;
+            transition: background-color 0.25s ease, color 0.25s ease;
         }
         main {
             flex: 1; /* Đẩy footer xuống cuối trang */
-        }
-        .navbar-brand {
-            color: #2b2b2b !important;
-            font-weight: 800;
-            font-size: 1.5rem;
         }
         .navbar-brand span {
             color: var(--brand-color);
@@ -51,35 +45,23 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            const toggleBtn = document.getElementById('darkModeToggle');
+            const toggleInput = document.getElementById('darkModeSwitch');
             const rootElement = document.documentElement;
-            
-            // Tải tuỳ chọn trước đó
-            const currentTheme = localStorage.getItem('theme');
-            if (currentTheme) {
-                rootElement.setAttribute('data-bs-theme', currentTheme);
-                updateToggleButton(currentTheme, toggleBtn);
-            }
 
-            if (toggleBtn) {
-                toggleBtn.addEventListener('click', () => {
-                    const isDark = rootElement.getAttribute('data-bs-theme') === 'dark';
-                    const newTheme = isDark ? 'light' : 'dark';
-                    
-                    rootElement.setAttribute('data-bs-theme', newTheme);
-                    localStorage.setItem('theme', newTheme);
-                    updateToggleButton(newTheme, toggleBtn);
-                });
-            }
-
-            function updateToggleButton(theme, btn) {
-                if (!btn) return;
-                if (theme === 'dark') {
-                    btn.innerHTML = '<i class="fas fa-sun text-warning me-2"></i> Chuyển màu Sáng';
-                } else {
-                    btn.innerHTML = '<i class="fas fa-moon text-muted me-2"></i> Chuyển màu Tối';
+            const applyTheme = (theme) => {
+                rootElement.setAttribute('data-bs-theme', theme);
+                localStorage.setItem('theme', theme);
+                if (toggleInput) {
+                    toggleInput.checked = theme === 'dark';
                 }
-            }
+            };
+
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            applyTheme(savedTheme);
+
+            toggleInput?.addEventListener('change', () => {
+                applyTheme(toggleInput.checked ? 'dark' : 'light');
+            });
         });
     </script>
     @yield('scripts')

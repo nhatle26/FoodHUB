@@ -1,4 +1,4 @@
-<nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm sticky-top">
+<nav class="navbar navbar-expand-lg foodhub-navbar sticky-top">
     <div class="container">
         <a class="navbar-brand d-flex align-items-center" href="{{ route('home') }}">
             <i class="fas fa-hamburger me-2 text-brand"></i> Food<span>Hub</span>
@@ -10,6 +10,13 @@
 
         <div class="collapse navbar-collapse" id="navbarMain">
             <div class="d-flex align-items-center gap-3 ms-auto mt-3 mt-lg-0">
+                <label class="uiverse-theme-switch" title="Đổi giao diện Sáng / Tối">
+                    <input type="checkbox" id="darkModeSwitch" aria-label="Đổi giao diện Sáng Tối">
+                    <span class="uiverse-slider">
+                        <i class="fas fa-sun uiverse-icon-sun"></i>
+                        <i class="fas fa-moon uiverse-icon-moon"></i>
+                    </span>
+                </label>
 
                 @auth
                     @if(Auth::user()->role === 'customer')
@@ -46,11 +53,6 @@
                                 </a>
                             </li>
                             @endif
-                            <li>
-                                <button class="dropdown-item py-2" type="button" id="darkModeToggle">
-                                    <i class="fas fa-moon text-muted me-2"></i> Đổi màu tối
-                                </button>
-                            </li>
                             <li><hr class="dropdown-divider"></li>
                             <li>
                                 <form action="{{ route('logout') }}" method="POST">

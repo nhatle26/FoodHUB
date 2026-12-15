@@ -1,43 +1,165 @@
-/* public/css/app.css */
+/* public/css/app.css — Lucian Minimalist Red-Orange + Uiverse Micro-interactions */
 :root {
-    --brand-color: #ff5a36;
-    --brand-hover: #e64c2d; /* Màu đậm hơn một chút khi hover chuột */
-    --brand-light: #fff2ef; /* Màu nền siêu nhạt cho banner/nút */
+    --brand-color: #f43f26;
+    --brand-hover: #dc2f18;
+    --brand-light: #fff3f1;
+    --surface-bg: #ffffff;
+    --surface-subtle: #f8fafc;
+    --border-crisp: #e2e8f0;
+    --text-strong: #0f172a;
+    --text-muted: #64748b;
+    --shadow-crisp: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.04);
 }
 
-/* Chữ màu chủ đạo */
+[data-bs-theme="dark"] {
+    --brand-light: rgba(244, 63, 38, 0.14);
+    --surface-bg: #111827;
+    --surface-subtle: #0b0f19;
+    --border-crisp: #1f2937;
+    --text-strong: #f8fafc;
+    --text-muted: #94a3b8;
+    --shadow-crisp: 0 1px 2px rgba(0, 0, 0, 0.25), 0 6px 18px rgba(0, 0, 0, 0.25);
+}
+
+body {
+    background-color: var(--surface-subtle);
+    color: var(--text-strong);
+}
+
+.foodhub-navbar {
+    background-color: var(--surface-bg) !important;
+    border-bottom: 1px solid var(--border-crisp);
+    transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.navbar-brand {
+    color: var(--text-strong) !important;
+    font-weight: 800;
+    font-size: 1.45rem;
+    letter-spacing: -0.02em;
+}
+
 .text-brand {
     color: var(--brand-color) !important;
 }
 
-/* Nền màu chủ đạo */
 .bg-brand {
     background-color: var(--brand-color) !important;
-    color: white !important;
+    color: #ffffff !important;
 }
 
-/* Nút bấm (Button) màu chủ đạo */
+/* Uiverse-inspired Crisp Interactive Buttons */
 .btn-brand {
-    background-color: var(--brand-color);
-    border-color: var(--brand-color);
-    color: white;
+    position: relative;
+    background: linear-gradient(135deg, var(--brand-color), #ff613d);
+    border: 1px solid transparent;
+    color: #ffffff;
+    font-weight: 600;
+    transition: transform 0.18s ease, box-shadow 0.22s ease, filter 0.18s ease;
 }
 
-.btn-brand:hover, .btn-brand:focus {
-    background-color: var(--brand-hover);
-    border-color: var(--brand-hover);
-    color: white;
-    box-shadow: 0 4px 12px rgba(255, 90, 54, 0.3);
+.btn-brand:hover,
+.btn-brand:focus {
+    background: linear-gradient(135deg, var(--brand-hover), var(--brand-color));
+    color: #ffffff;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(244, 63, 38, 0.32);
 }
 
-/* Nút bấm viền (Outline Button) */
+.btn-brand:active {
+    transform: translateY(0) scale(0.98);
+}
+
 .btn-outline-brand {
     color: var(--brand-color);
-    border: 1px solid var(--brand-color);
+    border: 1.5px solid var(--brand-color);
     background-color: transparent;
+    font-weight: 600;
+    transition: transform 0.18s ease, background-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .btn-outline-brand:hover {
     background-color: var(--brand-color);
-    color: white;
+    color: #ffffff;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 14px rgba(244, 63, 38, 0.22);
+}
+
+/* Uiverse Sun/Moon Theme Switch */
+.uiverse-theme-switch {
+    position: relative;
+    display: inline-block;
+    width: 54px;
+    height: 28px;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+.uiverse-theme-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.uiverse-slider {
+    position: absolute;
+    inset: 0;
+    background-color: #e2e8f0;
+    border: 1px solid var(--border-crisp);
+    border-radius: 999px;
+    transition: background-color 0.28s ease;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 6px;
+    font-size: 0.72rem;
+}
+
+.uiverse-slider::before {
+    content: "";
+    position: absolute;
+    height: 22px;
+    width: 22px;
+    left: 2px;
+    bottom: 2px;
+    background-color: #ffffff;
+    border-radius: 50%;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
+    transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 2;
+}
+
+.uiverse-theme-switch input:checked + .uiverse-slider {
+    background-color: #1e293b;
+    border-color: #334155;
+}
+
+.uiverse-theme-switch input:checked + .uiverse-slider::before {
+    transform: translateX(26px);
+    background-color: #f43f26;
+}
+
+.uiverse-icon-sun { color: #f59e0b; }
+.uiverse-icon-moon { color: #64748b; }
+.uiverse-theme-switch input:checked + .uiverse-slider .uiverse-icon-moon { color: #f8fafc; }
+
+/* Uiverse Loader Spinner */
+.uiverse-loader {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 3px solid var(--border-crisp);
+    border-top-color: var(--brand-color);
+    animation: uiverseSpin 0.75s linear infinite;
+}
+
+@keyframes uiverseSpin {
+    to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
 }
