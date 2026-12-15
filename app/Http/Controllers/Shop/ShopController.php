@@ -110,16 +110,4 @@ class ShopController extends Controller
             'pieData'
         ));
     }
-
-    public function settings()
-    {
-        // Get shop info for current authenticated user
-        $shop = Shop::where('user_id', Auth::id())->first();
-
-        if (!$shop) {
-            abort(403, 'Unauthorized');
-        }
-
-        return view('shop.settings', compact('shop'));
-    }
 }

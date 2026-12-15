@@ -34,52 +34,6 @@ class OrderController extends Controller
     }
 
     /**
-     * Show the form for creating a new order
-     */
-    public function create()
-    {
-        $shop = $this->getShop();
-        return view('shop.orders.create', compact('shop'));
-    }
-
-    /**
-     * Store a newly created order
-     */
-    public function store(Request $request)
-    {
-        $shop = $this->getShop();
-
-        $validated = $request->validate([
-            'customer_name' => 'required|string|max:255',
-            'customer_phone' => 'required|string|max:20',
-            'customer_address' => 'required|string|max:500',
-            'items' => 'required|array|min:1',
-            'items.*.product_id' => 'required|integer',
-            'items.*.quantity' => 'required|integer|min:1',
-            'items.*.price' => 'required|numeric|min:0',
-            'total' => 'required|numeric|min:0',
-            'status' => 'nullable|in:pending,confirmed,preparing,delivering,delivered,cancelled',
-        ]);
-
-        $order = Order::create([
-            'user_id' => Auth::id(),
-            'shop_id' => $shop->id,
-            'order_code' => 'FH-' . now()->format('Ymd') . '-' . strtoupper(\Illuminate\Support\Str::random(5)),
-            'subtotal' => $validated['total'],
-            'total' => $validated['total'],
-            'status' => $validated['status'] ?? 'pending',
-        ]);
-
-        \App\Models\OrderDelivery::create([
-            'order_id' => $order->id,
-            'customer_phone' => $validated['customer_phone'],
-            'delivery_address' => $validated['customer_address'],
-        ]);
-
-        return redirect()->route('shop.orders.show', $order)->with('success', 'Đơn hàng đã được tạo thành công!');
-    }
-
-    /**
      * Display the specified order
      */
     public function show(Order $order)

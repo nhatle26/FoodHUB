@@ -18,7 +18,7 @@ class RegisterController extends Controller
     // Hiển thị form đăng ký
     public function showRegistrationForm()
     {
-        return view('Auth.user_register');
+        return view('auth.user_register');
     }
 
     // Xử lý đăng ký
@@ -59,7 +59,7 @@ class RegisterController extends Controller
     {
         $categories = Category::where('is_active', true)->orderBy('sort_order')->get();
 
-        return view('Auth.registerShop', compact('categories'));
+        return view('auth.registerShop', compact('categories'));
     }
 
     public function store(Request $request)

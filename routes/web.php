@@ -1,7 +1,8 @@
 <?php
 
-use App\Http\Controllers\AdminController;
-use App\Http\Controllers\AiController;
+use App\Http\Controllers\Api\AiController;
+use App\Http\Controllers\Api\OrderController as ApiOrderController;
+use App\Http\Controllers\Api\VoucherController as ApiVoucherController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\ProfileController;
 use App\Http\Controllers\Auth\RegisterController;
@@ -37,7 +38,7 @@ Route::prefix('auth')->group(function () {
 Route::prefix('shop')->name('shop.')->middleware(['auth', 'check.role:shop'])->group(function () {
     Route::get('/dashboard', [ShopController::class, 'dashboard'])->name('dashboard');
     Route::resource('products', ProductController::class);
-    Route::resource('orders', OrderController::class);
+    Route::resource('orders', OrderController::class)->only(['index', 'show', 'edit', 'update', 'destroy']);
     Route::resource('vouchers', VoucherController::class);
     Route::get('/revenue', [ShopController::class, 'revenue'])->name('revenue');
     Route::get('/settings', [SettingController::class, 'index'])->name('settings');
@@ -66,8 +67,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/profile', [ProfileController::class, 'updateInfo'])->name('profile.update');
     Route::post('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password.update');
 
-    Route::post('/vouchers/preview', [\App\Http\Controllers\VoucherController::class, 'preview'])->name('vouchers.preview');
-    Route::post('/orders', [\App\Http\Controllers\OrderController::class, 'store'])->name('orders.store');
+    Route::post('/vouchers/preview', [ApiVoucherController::class, 'preview'])->name('vouchers.preview');
+    Route::post('/orders', [ApiOrderController::class, 'store'])->name('orders.store');
 });
 
 // Route chính cho trang chủ
@@ -75,7 +76,7 @@ Route::get('/', [App\Http\Controllers\HomeController::class, 'index'])->name('ho
 
 // Route chi tiết quán ăn
 Route::get('/shop/{id}', [App\Http\Controllers\FrontShopController::class, 'show'])->name('shop.show');
-Route::get('/shops/{shop}/vouchers', [\App\Http\Controllers\VoucherController::class, 'index'])->name('shops.vouchers.index');
+Route::get('/shops/{shop}/vouchers', [ApiVoucherController::class, 'index'])->name('shops.vouchers.index');
 
 // AI Microservice Proxy Routes
 Route::get('/ai/search', [AiController::class, 'search'])->name('ai.search');
@@ -87,7 +88,6 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/cart/add', [CartController::class, 'addToCart'])->name('cart.add');
     Route::patch('/cart/update/{id}', [CartController::class, 'updateQuantity'])->name('cart.update');
     Route::delete('/cart/remove/{id}', [CartController::class, 'remove'])->name('cart.remove');
-    Route::post('/cart/clear', [CartController::class, 'clear'])->name('cart.clear');
 
     // Customer Orders
     Route::get('/orders', [CustomerOrderController::class, 'index'])->name('customer.orders.index');
