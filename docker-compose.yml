@@ -33,6 +33,8 @@ services:
       AI_RATE_LIMIT_REQUESTS: "30"
       AI_RATE_LIMIT_WINDOW_SECONDS: "60"
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://api.openai.com/v1}
+      LLM_MODEL: ${LLM_MODEL:-gpt-4o-mini}
     depends_on:
       - qdrant
 

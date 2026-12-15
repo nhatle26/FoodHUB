@@ -18,5 +18,7 @@ if [ -z "$USERS" ] || [ "$USERS" = "0" ]; then
     php artisan db:seed --force
 fi
 
+(php artisan ai:sync-products >/dev/null 2>&1 || true) &
+
 cd public
 exec php -S 0.0.0.0:"${PORT:-8000}" ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php

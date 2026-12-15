@@ -65,6 +65,7 @@ class ChatRequest(BaseModel):
 
 class Citation(BaseModel):
     product_id: int
+    shop_id: int = 0
     name: str
     shop_name: str
     price: float

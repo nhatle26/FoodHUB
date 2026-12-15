@@ -22,6 +22,23 @@ ALLERGEN_PATTERNS: dict[str, list[str]] = {
 OFF_TOPIC_KEYWORDS = [
     "thoi tiet", "chung khoan", "bong da", "laptop", "dien thoai",
     "code python", "giai toan", "xe may", "o to", "chinh tri",
+    "ngon ngu", "lap trinh", "rust", "javascript", "typescript",
+    "java ", "c++", "html", "css", "docker", "toan hoc", "lich su",
+    "bitcoin", "crypto", "chung khoan", "gia vang", "xo so",
+    "bai tap", "viet van", "tieng anh", "dich thuat",
+]
+
+FOOD_INTENT_KEYWORDS = [
+    "mon", "an", "uong", "quan", "shop", "menu", "thuc don", "goi y", "tu van",
+    "com", "pho", "bun", "banh", "mi ", "tra", "nuoc", "ca phe", "lau", "nuong",
+    "chay", "cay", "nong", "mat", "ngot", "ngon", "re", "trua", "toi", "sang",
+    "vat", "giai nhiet", "healthy", "giam can", "hai san", "ga", "bo", "heo",
+    "foodhub",
+]
+
+WEB_HELP_KEYWORDS = [
+    "dat mon", "gio hang", "thanh toan", "voucher", "ma giam gia",
+    "giao hang", "dang ky", "dang nhap", "web nay", "foodhub la gi",
 ]
 
 SECURITY_OR_CODE_PATTERNS = [
@@ -161,10 +178,15 @@ class RagChatbot:
             for d in candidates
         )
         system_prompt = (
-            "Bạn là nhân viên tư vấn món ăn nhiệt tình, tự nhiên và thông minh của FoodHUB. "
-            "CHỈ được gợi ý các món có trong danh sách MENU bên dưới, tuyệt đối KHÔNG bịa thêm món hoặc giá. "
-            "Trả lời tự nhiên như người thật bằng tiếng Việt, ngắn gọn (2-4 câu), thân thiện; "
-            "KHÔNG ghi mã [ID:...] hay ký tự '|' trong câu trả lời.\n"
+            "Bạn là trợ lý AI chính thức của website đặt đồ ăn FoodHUB. "
+            "PHẠM VI BẮT BUỘC: Chỉ trả lời các câu hỏi liên quan trực tiếp đến FoodHUB "
+            "(tìm món ăn, đồ uống, quán ăn, giá cả, khẩu vị, dị ứng, chế độ ăn, hoặc cách đặt món trên FoodHUB).\n"
+            "QUY TẮC TỪ CHỐI: Nếu câu hỏi của người dùng KHÔNG liên quan đến đồ ăn hoặc website FoodHUB "
+            "(ví dụ: lập trình, toán học, tin tức, thời sự, tán gẫu ngoài lề...), "
+            "hãy từ chối lịch sự đúng 1 câu: "
+            "'Xin lỗi, mình là trợ lý của FoodHUB nên chỉ hỗ trợ các nội dung liên quan đến món ăn, quán ăn và đặt món trên web thôi ạ.'\n"
+            "QUY TẮC MENU: CHỈ gợi ý các món có trong danh sách MENU bên dưới, tuyệt đối KHÔNG bịa thêm món hoặc giá. "
+            "Trả lời ngắn gọn (2-4 câu), thân thiện bằng tiếng Việt; KHÔNG ghi mã [ID:...] hay ký tự '|'.\n"
             f"Ràng buộc đã phát hiện: {constraints}\n\nMENU:\n{menu_context}"
         )
         messages_payload: list[dict[str, str]] = [{"role": "system", "content": system_prompt}]
@@ -227,7 +249,10 @@ class RagChatbot:
                     ),
                     False,
                 )
-            if any(p in plain for p in SMALL_TALK_PATTERNS["greeting"]) and not any(
+            is_greeting = bool(
+                re.search(r"\b(xin chao|chao ban|chao shop|chao|hello|helo|helllo|hi|hey|alo)\b", plain)
+            )
+            if is_greeting and not any(
                 w in plain for w in ["mon", "an", "uong", "tra", "com", "pho", "bun", "banh"]
             ):
                 return (
@@ -258,11 +283,24 @@ class RagChatbot:
         if any(kw in plain for kw in OFF_TOPIC_KEYWORDS):
             return (
                 ChatResponse(
-                    answer="Xin lỗi, mình chỉ hỗ trợ tư vấn món ăn và quán ăn có trên thực đơn FoodHUB.",
+                    answer="Xin lỗi, mình là trợ lý của FoodHUB nên chỉ hỗ trợ các nội dung liên quan đến món ăn, quán ăn và đặt món trên web thôi ạ.",
                     citations=[],
                     constraints_detected=constraints,
                     grounded=True,
                     refused=True,
+                    latency_ms=0.0,
+                ),
+                False,
+            )
+
+        if any(kw in plain for kw in WEB_HELP_KEYWORDS) and not constraints.get("max_budget") and not constraints.get("dietary"):
+            return (
+                ChatResponse(
+                    answer="Trên FoodHUB, bạn có thể tìm món ở thanh tìm kiếm trang chủ, vào trang quán để thêm món vào giỏ hàng, áp dụng mã giảm giá (voucher) ở bước thanh toán và theo dõi trạng thái đơn trong mục Đơn hàng của tôi!",
+                    citations=[],
+                    constraints_detected=constraints,
+                    grounded=True,
+                    refused=False,
                     latency_ms=0.0,
                 ),
                 False,
@@ -278,6 +316,27 @@ class RagChatbot:
             mode="hybrid",
             max_price=constraints["max_budget"],
         )
+
+        has_constraints = bool(
+            constraints.get("max_budget") is not None
+            or constraints.get("excluded_allergens")
+            or constraints.get("dietary")
+        )
+        has_food_intent = any(kw in plain for kw in FOOD_INTENT_KEYWORDS)
+        max_bm25 = max((h.bm25_score for h in hits), default=0.0)
+        max_vec = max((h.vector_score for h in hits), default=0.0)
+        if not has_constraints and not has_food_intent and max_bm25 <= 0.0 and max_vec < 0.20:
+            return (
+                ChatResponse(
+                    answer="Xin lỗi, mình chỉ hỗ trợ tư vấn món ăn, đồ uống và quán ăn có trên thực đơn FoodHUB. Bạn thử nhắn khẩu vị hoặc ngân sách để mình gợi ý nhé!",
+                    citations=[],
+                    constraints_detected=constraints,
+                    grounded=True,
+                    refused=True,
+                    latency_ms=0.0,
+                ),
+                False,
+            )
 
         filtered_docs: list[ProductDocument] = []
         for hit in hits:
@@ -303,6 +362,7 @@ class RagChatbot:
         citations = [
             Citation(
                 product_id=d.id,
+                shop_id=d.shop_id,
                 name=d.name,
                 shop_name=d.shop_name,
                 price=d.price,

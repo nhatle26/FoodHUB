@@ -72,6 +72,11 @@ class ProductController extends Controller
 
         Product::create($validated);
 
+        try {
+            \Illuminate\Support\Facades\Artisan::call('ai:sync-products');
+        } catch (\Throwable) {
+        }
+
         return redirect()->route('shop.products.index')->with('success', 'Sản phẩm đã được thêm thành công!');
     }
 
@@ -121,6 +126,11 @@ class ProductController extends Controller
 
         $product->update($validated);
 
+        try {
+            \Illuminate\Support\Facades\Artisan::call('ai:sync-products');
+        } catch (\Throwable) {
+        }
+
         return redirect()->route('shop.products.index')->with('success', 'Sản phẩm đã được cập nhật!');
     }
 
@@ -140,6 +150,11 @@ class ProductController extends Controller
         }
 
         $product->delete();
+
+        try {
+            \Illuminate\Support\Facades\Artisan::call('ai:sync-products');
+        } catch (\Throwable) {
+        }
 
         return redirect()->route('shop.products.index')->with('success', 'Sản phẩm đã được xóa!');
     }
