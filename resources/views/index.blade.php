@@ -31,7 +31,7 @@
                     <span class="text-muted small me-1">Gợi ý AI:</span>
                     <button type="button" class="quick-ai-chip" data-query="món nóng, cay, ít dầu mỡ cho ngày mưa">🌧 Ngày mưa nóng cay</button>
                     <button type="button" class="quick-ai-chip" data-query="món chay thanh đạm dưới 40k">🥗 Món chay &lt; 40k</button>
-                    <button type="button" class="quick-ai-chip" data-query="trà sữa giải nhiệt ngày nắng">🧋 Giải nhiệt</button>
+                    <button type="button" class="quick-ai-chip" data-query="trà sữa giải nhiệt ngày nắng">🥤 Giải nhiệt</button>
                 </div>
             </div>
         </div>
@@ -260,7 +260,7 @@
                     const data = await res.json();
                     const hits = data.results || [];
                     aiGrid.innerHTML = hits.length
-                        ? hits.map(h => renderDishCard(h, h.matched_reason || data.mode || 'AI')).join('')
+                        ? hits.map(h => renderDishCard(h, 'Gợi ý AI')).join('')
                         : '<div class="col-12 text-muted">Không tìm thấy món phù hợp.</div>';
                 } catch {
                     aiGrid.innerHTML = '<div class="col-12 text-danger">Không thể kết nối AI service.</div>';

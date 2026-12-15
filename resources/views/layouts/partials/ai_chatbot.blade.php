@@ -222,14 +222,12 @@
 }
 .ai-quick-bar {
     display: flex;
+    flex-wrap: wrap;
     gap: 6px;
     padding: 8px 12px;
-    overflow-x: auto;
     background: var(--surface-bg, #ffffff);
     border-top: 1px solid var(--border-crisp, #e2e8f0);
-    scrollbar-width: none;
 }
-.ai-quick-bar::-webkit-scrollbar { display: none; }
 .ai-chip {
     flex: 0 0 auto;
     background: var(--surface-subtle, #f8fafc);

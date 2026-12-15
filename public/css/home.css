@@ -277,12 +277,26 @@ body {
     position: absolute;
     top: 12px;
     right: 12px;
+    max-width: 56%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     background: var(--primary-color);
     color: white;
     font-size: 0.75rem;
     font-weight: 600;
     padding: 4px 10px;
     border-radius: 8px;
+}
+
+.pagination .page-link {
+    color: var(--primary-color, #f43f26);
+}
+
+.pagination .page-item.active .page-link {
+    background-color: var(--primary-color, #f43f26);
+    border-color: var(--primary-color, #f43f26);
+    color: #ffffff;
 }
 
 .shop-info-meta {

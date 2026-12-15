@@ -34,8 +34,20 @@
             <div class="col-lg-3 col-md-6">
                 <h5 class="fw-bold mb-3">Tải ứng dụng</h5>
                 <div class="d-flex flex-column gap-2">
-                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Download_on_the_App_Store_Badge.svg/135px-Download_on_the_App_Store_Badge.svg.png" alt="App Store" style="width: 120px;">
-                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/78/Google_Play_Store_badge_EN.svg/135px-Google_Play_Store_badge_EN.svg.png" alt="Google Play" style="width: 120px;">
+                    <a href="#" class="d-inline-flex align-items-center gap-2 px-3 py-2 rounded-3 bg-dark text-white text-decoration-none border border-secondary-subtle" style="width: 152px;">
+                        <i class="fab fa-apple fs-5"></i>
+                        <div class="lh-1">
+                            <div style="font-size: 0.62rem; opacity: 0.8;">Tải trên</div>
+                            <div class="fw-semibold" style="font-size: 0.82rem;">App Store</div>
+                        </div>
+                    </a>
+                    <a href="#" class="d-inline-flex align-items-center gap-2 px-3 py-2 rounded-3 bg-dark text-white text-decoration-none border border-secondary-subtle" style="width: 152px;">
+                        <i class="fab fa-google-play fs-6"></i>
+                        <div class="lh-1">
+                            <div style="font-size: 0.62rem; opacity: 0.8;">Tải trên</div>
+                            <div class="fw-semibold" style="font-size: 0.82rem;">Google Play</div>
+                        </div>
+                    </a>
                 </div>
             </div>
         </div>
